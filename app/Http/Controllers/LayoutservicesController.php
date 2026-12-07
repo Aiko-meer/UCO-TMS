@@ -22,7 +22,7 @@ class LayoutservicesController extends Controller
     public function dashboard()
     {
 
-        $departments = Departments::all();
+        $departments = Departments::orderBy('code')->get();
         $mytasks = Requestor::with('publishing')
             ->whereHas('publishing', function ($query) {
                 $query->where('specification', 'layout')

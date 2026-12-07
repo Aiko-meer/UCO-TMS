@@ -26,7 +26,7 @@ class UzpostController extends Controller
 
     public function dashboard()
     {
-        $departments = Departments::all();
+        $departments = Departments::orderBy('code')->get();
 
         $base = fn () => Requestor::with('publishing')
             ->whereHas('publishing', function ($query) {

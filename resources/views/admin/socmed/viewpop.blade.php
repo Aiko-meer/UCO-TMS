@@ -83,7 +83,7 @@
                     </div>
 
                     {{-- ===== Body ===== --}}
-                    <div class="modal-body text-left px-4">
+                    <div class="modal-body text-left">
 
                         {{-- Requester --}}
                         <section class="request-modal__section">
@@ -154,51 +154,54 @@
                             {{-- Album photo --}}
                             <div class="request-modal__label">Album Photo</div>
                             @if(!empty($albumPath))
-                                <div class="d-flex align-items-center p-3 border rounded bg-light mb-3">
-                                    <div class="mr-3">
-                                        @if($albumIsImage)
-                                            <img src="{{ asset($albumPath) }}" alt="Album photo"
-                                                 class="rounded border" style="width: 56px; height: 56px; object-fit: cover;">
-                                        @else
-                                            <div class="d-flex align-items-center justify-content-center rounded border bg-white"
-                                                 style="width: 56px; height: 56px;">
-                                                <i class="material-icons text-muted">description</i>
-                                            </div>
-                                        @endif
-                                    </div>
-                                    <div class="flex-grow-1" style="min-width: 0;">
-                                        <div class="font-weight-bold text-truncate">{{ basename($albumPath) }}</div>
-                                        <small class="text-muted">{{ $albumIsImage ? 'Image file' : strtoupper($albumExt ?: 'File') . ' file' }}</small>
-                                    </div>
+                                <div class="request-modal__file">
+                                    @if($albumIsImage)
+                                        <img src="{{ asset($albumPath) }}" alt="Album photo" class="request-modal__file-thumb">
+                                    @else
+                                        <span class="request-modal__file-icon"><i class="material-icons">description</i></span>
+                                    @endif
+                                    <span class="request-modal__file-name">
+                                        {{ basename($albumPath) }}
+                                        <span class="request-modal__file-meta">{{ $albumIsImage ? 'Image file' : strtoupper($albumExt ?: 'File') . ' file' }}</span>
+                                    </span>
                                     <a href="{{ asset($albumPath) }}" target="_blank" rel="noopener noreferrer"
-                                       class="btn btn-sm btn-outline-primary ml-3">
+                                       class="btn btn-sm btn-outline-primary">
                                         {{ $albumIsImage ? 'View Full Size' : 'Open File' }}
                                     </a>
                                 </div>
                             @else
-                                <div class="p-3 border rounded bg-light text-muted small mb-3">
-                                    No album photo attached.
+                                <div class="request-modal__empty">
+                                    <i class="material-icons">hide_image</i>No album photo attached.
                                 </div>
                             @endif
 
                             {{-- Content banner --}}
-                            <div class="request-modal__label">Content Banner</div>
+                            <div class="request-modal__label mt-3">Content Banner</div>
                             @if($attUrl)
-                                <a href="{{ $attUrl }}" target="_blank" rel="noopener noreferrer"
-                                   class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
-                                    <i class="material-icons mr-1" style="font-size: 16px;">link</i>
-                                    Open Google Drive Link
-                                </a>
+                                <div class="request-modal__file">
+                                    <span class="request-modal__file-icon"><i class="material-icons">link</i></span>
+                                    <span class="request-modal__file-name">
+                                        Content reference link
+                                        <span class="request-modal__file-meta">Google Drive link</span>
+                                    </span>
+                                    <a href="{{ $attUrl }}" target="_blank" rel="noopener noreferrer"
+                                       class="btn btn-sm btn-outline-primary">Open Link</a>
+                                </div>
                             @elseif(!empty($attFiles))
-                                <ul class="list-unstyled mb-0">
-                                    @foreach($attFiles as $file)
-                                        <li class="small">{{ basename($file) }}</li>
-                                    @endforeach
-                                </ul>
+                                @foreach($attFiles as $file)
+                                    <div class="request-modal__file">
+                                        <span class="request-modal__file-icon"><i class="material-icons">insert_drive_file</i></span>
+                                        <span class="request-modal__file-name">{{ basename($file) }}</span>
+                                    </div>
+                                @endforeach
                             @elseif(!empty($attRaw) && $attRaw !== '[]')
-                                <div class="p-3 border rounded bg-light text-muted small">No valid reference found.</div>
+                                <div class="request-modal__empty">
+                                    <i class="material-icons">link_off</i>No valid reference found.
+                                </div>
                             @else
-                                <div class="p-3 border rounded bg-light text-muted small">No file currently attached.</div>
+                                <div class="request-modal__empty">
+                                    <i class="material-icons">link_off</i>No file currently attached.
+                                </div>
                             @endif
                         </section>
 
@@ -263,9 +266,13 @@
                     </div>
 
                     {{-- ===== Footer ===== --}}
-                    <div class="modal-footer bg-light">
-                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <div class="request-modal__actions">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="material-icons">save</i>Save Changes
+                            </button>
+                        </div>
                     </div>
                 </form>
             </div>
@@ -297,7 +304,7 @@
 </script>
 
 {{-- Delete confirmation modal (form action is set by the table scripts) --}}
-<div class="modal fade request-modal" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">

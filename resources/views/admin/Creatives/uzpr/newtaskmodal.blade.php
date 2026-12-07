@@ -66,7 +66,9 @@
                                     name="department"
                                     class="form-control"
                                     required>
-                                 <option value="UCO" class="">University Communication Office</option>
+                                 @foreach($departments as $dep)
+                                 <option value="{{ $dep->code }}">{{ $dep->code }}</option>
+                                 @endforeach
                             </select>
                         </div>
                     </div>

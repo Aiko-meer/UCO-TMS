@@ -6,6 +6,7 @@ use App\Services\NotificationService;
 use App\Support\NotificationType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 /**
  * The notification bell, the "What's New" page, and the deep links that take a
@@ -24,21 +25,38 @@ class NotificationController extends Controller
     public function index(Request $request)
     {
         $user = $request->user();
-        $items = $this->notifications->forUser($user);
+        $allItems = $this->notifications->forUser($user);
 
-        $filter = $request->query('type');
-        if (is_string($filter) && NotificationType::exists($filter)) {
-            $items = $items->where('type', $filter)->values();
-        }
+        // Only categories this role can actually see are offered as filters.
+        $visibleTypes = collect(NotificationType::all())
+            ->filter(fn ($type) => NotificationType::allows($type, $user?->user_type))
+            ->values();
+
+        $requested = $request->query('type');
+        $filter = is_string($requested) && $visibleTypes->contains($requested) ? $requested : null;
+
+        $items = $filter
+            ? $allItems->where('type', $filter)->values()
+            : $allItems;
+
+        $typeCounts = $visibleTypes->mapWithKeys(
+            fn ($type) => [$type => $allItems->where('type', $type)->count()]
+        );
 
         return view('admin.notifications.index', [
             'items' => $items,
             'unread' => $items->where('read', false)->count(),
             'total' => $items->count(),
+            'allCount' => $allItems->count(),
             'activeType' => $filter,
-            'types' => collect(NotificationType::all())
-                ->filter(fn ($type) => NotificationType::allows($type, $user?->user_type))
-                ->values(),
+            'types' => $visibleTypes->map(fn ($type) => [
+                'key' => $type,
+                'label' => NotificationType::label($type),
+                // "Social Media Request" reads as just "Social Media" inside the chip bar.
+                'short' => Str::replaceLast(' Request', '', NotificationType::label($type)),
+                'icon' => NotificationType::icon($type),
+                'count' => $typeCounts[$type],
+            ])->values(),
         ]);
     }
 

@@ -68,7 +68,7 @@
                                     class="form-control"
                                     required>
                                  @foreach($departments as $dep)
-                                 <option value="{{$dep->code}}">{{$dep->name}}</option>
+                                 <option value="{{$dep->code}}">{{$dep->code}}</option>
                                  @endforeach
                             </select>
                         </div>

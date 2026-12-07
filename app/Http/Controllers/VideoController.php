@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Departments;
 use App\Models\Requestor;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 /**
@@ -19,7 +20,10 @@ class VideoController extends Controller
 {
     public function dashboard()
     {
-        $departments = Departments::all();
+        $departments = Departments::orderBy('code')->get();
+
+        // Used by the shared request detail modal for the "Assign to" list.
+        $users = User::orderBy('fullname')->get();
 
         // Video requests only: the child row's category marks it as video.
         $base = fn () => Requestor::with('photo')
@@ -47,6 +51,7 @@ class VideoController extends Controller
 
         return view('admin.video.index', compact(
             'departments',
+            'users',
             'requests',
             'archived',
             'actviepagi',

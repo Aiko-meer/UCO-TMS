@@ -110,20 +110,19 @@
                                 <i class="material-icons">attachment</i>Attachment
                             </h6>
                             @if ($req->publishing?->reference)
-                            <div class="input-group">
-                                <input type="text" readonly class="form-control bg-light"
-                                    value="{{ $req->publishing->reference }}">
-                                <div class="input-group-append">
-                                    <a href="{{ $req->publishing->reference }}" target="_blank"
-                                        class="btn btn-outline-primary">
-                                        <i class="material-icons"
-                                            style="font-size: 16px; vertical-align: middle;">open_in_new</i>
-                                        Open Link
-                                    </a>
-                                </div>
+                            <div class="request-modal__file">
+                                <span class="request-modal__file-icon"><i class="material-icons">link</i></span>
+                                <span class="request-modal__file-name">
+                                    Reference / attachment link
+                                    <span class="request-modal__file-meta">{{ $req->publishing->reference }}</span>
+                                </span>
+                                <a href="{{ $req->publishing->reference }}" target="_blank" rel="noopener"
+                                    class="btn btn-sm btn-outline-primary">Open Link</a>
                             </div>
                             @else
-                            <input type="text" readonly class="form-control bg-light" value="No attachment provided">
+                            <div class="request-modal__empty">
+                                <i class="material-icons">link_off</i>No attachment provided.
+                            </div>
                             @endif
                         </section>
 

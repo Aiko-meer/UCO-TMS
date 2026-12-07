@@ -30,6 +30,20 @@
 
             </ul>
 
+            @php($reportForms = app(\App\Services\ReportService::class)->formsFor(optional(auth()->user())->user_type))
+            @if (!empty($reportForms))
+            <div class="sidebar-heading">Reports</div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-menu-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+                    <a class="sidebar-menu-button"
+                        href="{{ route('reports.index') }}">
+                        <span class="material-icons sidebar-menu-icon sidebar-menu-icon--left">assessment</span>
+                        <span class="sidebar-menu-text">Audit Reports</span>
+                    </a>
+                </li>
+            </ul>
+            @endif
+
             <div class="sidebar-heading">UCO-TEAM</div>
             <ul class="sidebar-menu">
 
@@ -102,7 +116,7 @@
                 @endif
 
                 @if (in_array(auth()->user()->user_type, ['admin', 'superadmin'], true))
-                <li class="sidebar-menu-item {{ request()->routeIs('user.table') ? 'open' : '' }}">
+                <li class="sidebar-menu-item {{ request()->routeIs('user.table', 'departments.*') ? 'open' : '' }}">
                     <a class="sidebar-menu-button"
                         data-toggle="collapse"
                         href="#account_menu">
@@ -116,6 +130,12 @@
                             <a class="sidebar-menu-button"
                                 href="{{route ('user.table')}}">
                                 <span class="sidebar-menu-text">User</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-menu-item {{ request()->routeIs('departments.*') ? 'active' : '' }}">
+                            <a class="sidebar-menu-button"
+                                href="{{ route('departments.index') }}">
+                                <span class="sidebar-menu-text">Department</span>
                             </a>
                         </li>
                     </ul>

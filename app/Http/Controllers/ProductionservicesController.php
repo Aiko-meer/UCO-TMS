@@ -19,7 +19,7 @@ class ProductionservicesController extends Controller
      public function dashboard()
     {
 
-         $departments = Departments::all();
+         $departments = Departments::orderBy('code')->get();
          $requests = Requestor::with('publishing')
          ->whereHas('publishing', function ($query) {$query->where('specification', 'production');})->orderBy('id', 'desc')->get();
          $users = User::whereIn('user_type', ['creative_team', 'creative_admin'])

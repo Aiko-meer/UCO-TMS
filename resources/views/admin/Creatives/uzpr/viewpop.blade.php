@@ -136,14 +136,17 @@
                                 <div class="request-modal__field">
                                     <dt class="request-modal__label">Write-up</dt>
                                     <dd class="request-modal__value">
-                                        @if($info?->reference)
-                                            <a href="{{ $info->content_information }}" target="_blank"
-                                                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
-                                                <i class="material-icons mr-1" style="font-size: 16px;">attachment</i>
-                                                View Attachment
-                                            </a>
+                                        @if($info?->content_information)
+                                            <div class="request-modal__file">
+                                                <span class="request-modal__file-icon"><i class="material-icons">description</i></span>
+                                                <span class="request-modal__file-name">Write-up attachment</span>
+                                                <a href="{{ $info->content_information }}" target="_blank" rel="noopener"
+                                                    class="btn btn-sm btn-outline-primary">Open</a>
+                                            </div>
                                         @else
-                                            <span class="text-muted small">No attachment</span>
+                                            <div class="request-modal__empty">
+                                                <i class="material-icons">link_off</i>No write-up attached.
+                                            </div>
                                         @endif
                                     </dd>
                                 </div>
@@ -151,13 +154,16 @@
                                     <dt class="request-modal__label">Photos</dt>
                                     <dd class="request-modal__value">
                                         @if($info?->reference)
-                                            <a href="{{ $info->reference }}" target="_blank"
-                                                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
-                                                <i class="material-icons mr-1" style="font-size: 16px;">attachment</i>
-                                                View Attachment
-                                            </a>
+                                            <div class="request-modal__file">
+                                                <span class="request-modal__file-icon"><i class="material-icons">photo_library</i></span>
+                                                <span class="request-modal__file-name">Photo attachment</span>
+                                                <a href="{{ $info->reference }}" target="_blank" rel="noopener"
+                                                    class="btn btn-sm btn-outline-primary">Open</a>
+                                            </div>
                                         @else
-                                            <span class="text-muted small">No attachment</span>
+                                            <div class="request-modal__empty">
+                                                <i class="material-icons">link_off</i>No photos attached.
+                                            </div>
                                         @endif
                                     </dd>
                                 </div>

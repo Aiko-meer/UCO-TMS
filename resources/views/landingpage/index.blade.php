@@ -579,6 +579,9 @@
         const PLATFORMS = ['Facebook Page', 'Website', 'Twitter', 'Youtube', 'Instagram', 'Campus Connect (GLOBE/TM/SMART)'];
         const SPECS = ['Advertisements', 'Advisory', 'Album', 'Announcement', 'Urgent', 'Banner', 'Celebration', 'Congratulatory', 'Guidelines', 'Live Stream'];
 
+        // Department list maintained by the administrator (Account > Department).
+        const DEPARTMENT_CODES = @json(($departments ?? collect())->pluck('code')->values());
+
         const NAME3 = (mid = 'middle') => [f('f_name', 'First name', 'text', 4, {
             ph: 'e.g. Juan'
         }), f(mid, 'Middle name', 'text', 4, {
@@ -587,9 +590,7 @@
         }), f('l_name', 'Last name', 'text', 4, {
             ph: 'e.g. Dela Cruz'
         })];
-        const DEPT = sel('department', 'Department', [
-            ['UCO', 'University Communication Office']
-        ], 6, {
+        const DEPT = sel('department', 'Department', DEPARTMENT_CODES.map(code => [code, code]), 6, {
             noph: 1
         });
         const UZMAIL = f('email', 'Email address', 'email', 6, {
@@ -774,7 +775,7 @@
                     f('position', 'Position / designation', 'text', 6, {
                         ph: 'e.g. Club President, Instructor'
                     }),
-                    sel('department_org', 'Department / organization', ('Arturo Eustaquio Libraries and Information Centre|Education Technology Centre|External Affairs and Institutional Development Centre|Finance Department|F45 Zamboanga|General Services Department|High School Department|Human Resources Department|Institute of Technical Education|Logistics and Procurement Department|Management and Information Systems Department|Office of the Bldg. Admin (Lab. & HS)|Office of the Vice President for Academic Affairs|Office of the Vice President for Administration|Office of the Vice President for Finance|Office of the University President|Quality Management Systems Department|Safety, Health, and Environment Department|School of Allied Medicine|School of Business and Management|School of Criminal Justice|School of Dentistry|School of Education|School of Engineering, Information, Communications, and Technology|School of Liberal Arts and Sciences|Student Affairs and Services Department|Summit Centre|University Bookstore and Merchandise|University Communications Department|University Registrar|University Research and Development Centre|UZ-Ipil Branch|UZ-Pagadian Branch|Others').split('|')),
+                    sel('department_org', 'Department / organization', DEPARTMENT_CODES),
                     f('contact_number', 'Contact number', 'tel', 6, {
                         ph: 'e.g. 09123456789'
                     }),

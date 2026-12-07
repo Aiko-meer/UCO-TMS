@@ -1,166 +1,158 @@
+{{-- Trademark requests: request details modal --}}
+@include('admin.assets.request-modal-styles')
+
+@php
+    $statusMap = [
+        0 => ['Pending Review', 'warning'],
+        1 => ['Approved / Done', 'success'],
+        2 => ['Denied / Rejected', 'danger'],
+    ];
+@endphp
+
 @foreach ($softCopies as $trade)
-<div class="modal fade" id="viewModal-{{ $trade->id }}" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content border-0 shadow-lg">
-            
-            <!-- Modal Header -->
-            <div class="modal-header bg-light">
-                <div>
-                    <h5 class="modal-title font-weight-bold text-dark mb-1">
-                        <i class="material-icons align-middle mr-1 text-primary" style="font-size: 20px;">visibility</i> 
-                        Trademark Request Details 
-                        <span class="badge badge-primary ml-2">{{ $trade->request_id }}</span>
-                    </h5>
-                    <small class="text-muted">Submitted on {{ $trade->created_at->format('M d, Y - h:i A') }}</small>
+    @php
+        $statusValue = (int) ($trade->status ?? 0);
+        [$statusLabel, $statusColor] = $statusMap[$statusValue] ?? ['Unknown', 'secondary'];
+        $dateToUse = $trade->date_to_use ? \Carbon\Carbon::parse($trade->date_to_use) : null;
+        $fullName = trim(collect([$trade->salutation, $trade->f_name, $trade->middle_name, $trade->l_name])->filter()->implode(' '));
+    @endphp
+
+    <div class="modal fade request-modal" id="viewModal-{{ $trade->id }}" tabindex="-1" role="dialog"
+        aria-labelledby="viewModalLabel-{{ $trade->id }}" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center request-modal__heading">
+                        <span class="request-modal__glyph"><i class="material-icons">verified</i></span>
+                        <div class="request-modal__heading">
+                            <h5 class="modal-title" id="viewModalLabel-{{ $trade->id }}">Trademark Request</h5>
+                            <div class="request-modal__meta">
+                                <span class="request-modal__ref">{{ $trade->request_id }}</span>
+                                <span>{{ $fullName ?: '—' }}</span>
+                                @if ($trade->created_at)
+                                <span>{{ $trade->created_at->format('M d, Y') }}</span>
+                                @endif
+                                <span class="badge badge-pill badge-{{ $statusColor }}">{{ $statusLabel }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+
+                <div class="modal-body text-left">
+                    <section class="request-modal__section">
+                        <h6 class="request-modal__section-title">
+                            <i class="material-icons">person_outline</i>Requester
+                        </h6>
+                        <dl class="request-modal__grid">
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Full Name</dt>
+                                <dd class="request-modal__value">{{ $fullName ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Category</dt>
+                                <dd class="request-modal__value">{{ $trade->category_requestor ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Position / Designation</dt>
+                                <dd class="request-modal__value">{{ $trade->position ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Department / Organization</dt>
+                                <dd class="request-modal__value">{{ $trade->department_org ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Contact Number</dt>
+                                <dd class="request-modal__value">{{ $trade->contact_number ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Email Address</dt>
+                                <dd class="request-modal__value">{{ $trade->email ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field request-modal__field--full">
+                                <dt class="request-modal__label">Office / Mailing Address</dt>
+                                <dd class="request-modal__value">{{ $trade->office_address ?: '—' }}</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    <section class="request-modal__section">
+                        <h6 class="request-modal__section-title">
+                            <i class="material-icons">brand_awareness</i>Trademark Usage
+                        </h6>
+                        <dl class="request-modal__grid">
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Trademark to Use</dt>
+                                <dd class="request-modal__value">{{ $trade->trademark_to_use ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Date to Use</dt>
+                                <dd class="request-modal__value">{{ $dateToUse ? $dateToUse->format('M d, Y') : 'N/A' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Category for Use</dt>
+                                <dd class="request-modal__value">{{ $trade->category_trademark_use ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Target Audience</dt>
+                                <dd class="request-modal__value">{{ $trade->target_audience ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Materials / Media</dt>
+                                <dd class="request-modal__value">{{ $trade->materials_media ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Location of Use</dt>
+                                <dd class="request-modal__value">{{ $trade->location_use ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field request-modal__field--full">
+                                <dt class="request-modal__label">Purpose of Use</dt>
+                                <dd class="request-modal__value">{{ $trade->purpose_of_use ?: '—' }}</dd>
+                            </div>
+                            @if ($trade->note)
+                            <div class="request-modal__field request-modal__field--full">
+                                <dt class="request-modal__label">Additional Note / Remarks</dt>
+                                <dd class="request-modal__value">{{ $trade->note }}</dd>
+                            </div>
+                            @endif
+                        </dl>
+                    </section>
+
+                    <section class="request-modal__section">
+                        <h6 class="request-modal__section-title">
+                            <i class="material-icons">verified_user</i>Administrative Status
+                        </h6>
+                        <dl class="request-modal__grid">
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Current Status</dt>
+                                <dd class="request-modal__value">{{ $statusLabel }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Approved By</dt>
+                                <dd class="request-modal__value">{{ $trade->approved_by ?: '—' }}</dd>
+                            </div>
+                            <div class="request-modal__field">
+                                <dt class="request-modal__label">Reviewed / Assigned To</dt>
+                                <dd class="request-modal__value">{{ $trade->produce ?: 'Not yet assigned' }}</dd>
+                            </div>
+                        </dl>
+                    </section>
+                </div>
+
+                <div class="modal-footer">
+                    @if ($statusValue === 0)
+                    <button type="button" class="dropdown-item text-danger" data-toggle="modal"
+                        data-target="#denyModal-{{ $trade->id }}">
+                        <i class="material-icons">block</i>Deny Request
+                    </button>
+                    @endif
+                    <div class="request-modal__actions">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                </div>
             </div>
-
-            <!-- Modal Body -->
-            <div class="modal-body px-4 py-4" style="max-height: 75vh; overflow-y: auto;">
-                
-                <!-- Section 1: Requestor Information -->
-                <h6 class="text-uppercase text-muted font-weight-bold small mb-3 border-bottom pb-2">
-                    1. Requestor Information
-                </h6>
-
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <span class="d-block text-muted small font-weight-semibold">Full Name</span>
-                        <span class="text-dark font-weight-bold">{{ $trade->salutation }} {{ $trade->f_name }} {{ $trade->middle_name }} {{ $trade->l_name }}</span>
-                    </div>
-                    <div class="col-md-4">
-                        <span class="d-block text-muted small font-weight-semibold">Category Requestor</span>
-                        <span class="text-dark">{{ $trade->category_requestor }}</span>
-                    </div>
-                    <div class="col-md-4">
-                        <span class="d-block text-muted small font-weight-semibold">Position / Designation</span>
-                        <span class="text-dark">{{ $trade->position }}</span>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-4">
-                        <span class="d-block text-muted small font-weight-semibold">Department / Organization</span>
-                        <span class="text-dark">{{ $trade->department_org }}</span>
-                    </div>
-                    <div class="col-md-4">
-                        <span class="d-block text-muted small font-weight-semibold">Contact Number</span>
-                        <span class="text-dark">{{ $trade->contact_number }}</span>
-                    </div>
-                    <div class="col-md-4">
-                        <span class="d-block text-muted small font-weight-semibold">Email Address</span>
-                        <span class="text-dark">{{ $trade->email }}</span>
-                    </div>
-                </div>
-
-                <div class="row mb-4">
-                    <div class="col-md-12">
-                        <span class="d-block text-muted small font-weight-semibold">Office / Mailing Address</span>
-                        <span class="text-dark">{{ $trade->office_address }}</span>
-                    </div>
-                </div>
-
-                <!-- Section 2: Trademark Usage Details -->
-                <h6 class="text-uppercase text-muted font-weight-bold small mb-3 border-bottom pb-2">
-                    2. Trademark Usage Details
-                </h6>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Trademark to Use</span>
-                        <span class="text-dark font-weight-bold text-primary">{{ $trade->trademark_to_use }}</span>
-                    </div>
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Date to Use</span>
-                        <span class="text-dark">{{ \Carbon\Carbon::parse($trade->date_to_use)->format('M d, Y') }}</span>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Category for Trademark Use</span>
-                        <span class="text-dark">{{ $trade->category_trademark_use }}</span>
-                    </div>
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Target Audience</span>
-                        <span class="text-dark">{{ $trade->target_audience }}</span>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Materials / Media</span>
-                        <span class="text-dark">{{ $trade->materials_media }}</span>
-                    </div>
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Location of Use</span>
-                        <span class="text-dark">{{ $trade->location_use }}</span>
-                    </div>
-                </div>
-
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <span class="d-block text-muted small font-weight-semibold">Purpose of Use</span>
-                        <p class="text-dark bg-light p-3 rounded mb-0">{{ $trade->purpose_of_use }}</p>
-                    </div>
-                </div>
-
-                @if($trade->note)
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <span class="d-block text-muted small font-weight-semibold">Additional Note / Remarks</span>
-                        <p class="text-dark bg-light p-3 rounded mb-0">{{ $trade->note }}</p>
-                    </div>
-                </div>
-                @endif
-
-                <div class="row mb-3">
-                    <div class="col-md-12">
-                        <span class="d-block text-muted small font-weight-semibold">Approve by:</span>
-                        <p class="text-dark bg-light p-3 rounded mb-0">{{ $trade->approved_by }}</p>
-                    </div>
-                </div>
-
-                <!-- Section 3: Status & Approver Information -->
-                <h6 class="text-uppercase text-muted font-weight-bold small mb-3 border-bottom pb-2">
-                    3. Administrative Status
-                </h6>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Current Status</span>
-                        @if($trade->status == 1)
-                            <span class="badge badge-success px-3 py-2">Approved / Done</span>
-                        @elseif($trade->status == 2)
-                            <span class="badge badge-danger px-3 py-2">Denied / Rejected</span>
-                        @else
-                            <span class="badge badge-warning px-3 py-2">Pending Review</span>
-                        @endif
-                    </div>
-                    <div class="col-md-6">
-                        <span class="d-block text-muted small font-weight-semibold">Approved / Reviewed By</span>
-                        <span class="text-dark font-weight-bold">{{ $trade->produce ?? 'Not yet assigned' }}</span>
-                    </div>
-                    
-                </div>
-
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="modal-footer bg-light">
-                @if ($trade->status == 0)
-                 <!-- 2. Send Soft Copy Action -->
-                <button type="button" class="dropdown-item text-danger" data-toggle="modal" data-target="#denyModal-{{ $trade->id }}">
-                    <i class="material-icons text-danger mr-2" style="font-size: 16px;">block</i> Deny Request
-                </button>
-                @endif
-                <button type="button" class="btn btn-secondary px-4" data-dismiss="modal">Close</button>
-            </div>
-
         </div>
     </div>
-</div>
 @endforeach

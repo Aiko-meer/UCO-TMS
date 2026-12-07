@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CreativeArchiveExportController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\LayoutservicesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\NotificationController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\PhotoArchiveExportController;
 use App\Http\Controllers\PhotographyController;
 use App\Http\Controllers\ProductionservicesController;
 use App\Http\Controllers\PublishingserviceController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RequestTrackingController;
 use App\Http\Controllers\SocialmediaController;
 use App\Http\Controllers\SocmedArchiveExportController;
@@ -19,6 +21,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UzpostController;
 use App\Http\Controllers\UzprController;
 use App\Http\Controllers\VideoController;
+use App\Models\Departments;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -28,7 +31,9 @@ use Illuminate\Support\Facades\Route;
 */
 
 // Landing page: anyone can open it
-Route::get('/', fn () => view('landingpage.index'))->name('landing');
+Route::get('/', fn () => view('landingpage.index', [
+    'departments' => Departments::orderBy('code')->get(),
+]))->name('landing');
 
 // Public request forms: max 10 submissions per minute per visitor
 Route::prefix('request')->name('request.')->middleware('throttle:10,1')->group(function () {
@@ -82,6 +87,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/admin/account/edit-profile', [AccountController::class, 'updateProfile'])->name('admin.account.update-profile');
     Route::get('/admin/account/edit-profile/password', [AccountController::class, 'editprofilepassword'])->name('admin.account.edit-password');
     Route::put('/admin/account/edit-profile/password', [AccountController::class, 'updatePassword'])->name('admin.account.update-password');
+
+    // ----- Reports (form list is scoped to the account's role) -----
+    Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/print', [ReportController::class, 'printView'])->name('reports.print');
+    Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
 
     // ----- Notifications (any logged-in user, scoped to their own account) -----
     // Read state is per account: these never touch a shared flag.
@@ -200,5 +210,11 @@ Route::middleware('auth')->group(function () {
         Route::put('/user/dashboard/update/{id}', [UserController::class, 'update'])->name('user.update');
         Route::delete('/user/dashboard/destroy/{id}', [UserController::class, 'destroy'])->name('user.destroy');
         Route::put('/users/dashboard/user-type/{user}', [UserController::class, 'updateUserType'])->name('users.updateType');
+
+        // departments
+        Route::get('/departments', [DepartmentController::class, 'index'])->name('departments.index');
+        Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
+        Route::put('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+        Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
     });
 });

@@ -228,6 +228,9 @@
 
 </div>
 
+{{-- Shared request detail modal (also used for video-category requests) --}}
+@include ('admin.photography.viewpop')
+
                        
                         
 

@@ -29,6 +29,11 @@
         $photo = $req->photo;
         $status = $photo?->status ?? 0;
         $rid = $req->request_id;
+        // The video dashboard reuses this modal for video-category requests.
+        $isVideo = in_array(strtolower((string) ($photo?->category ?? '')), ['vid', 'video', 'videography'], true);
+        $modalTitle = $isVideo ? 'Video Coverage Request' : 'Photography Request';
+        $modalIcon = $isVideo ? 'videocam' : 'photo_camera';
+        $labelMap = $isVideo ? [0 => 'Pending', 1 => 'Approved', 2 => 'Posted', 3 => 'Rejected'] : $statuses;
     @endphp
 
     <div class="modal fade request-modal" id="viewModal-{{ $rid }}" tabindex="-1" role="dialog"
@@ -39,9 +44,9 @@
                 <!-- Header -->
                 <div class="modal-header">
                     <div class="d-flex align-items-center request-modal__heading">
-                        <span class="request-modal__glyph"><i class="material-icons">photo_camera</i></span>
+                        <span class="request-modal__glyph"><i class="material-icons">{{ $modalIcon }}</i></span>
                         <div class="request-modal__heading">
-                            <h5 class="modal-title" id="viewModalLabel-{{ $rid }}">Photography Request</h5>
+                            <h5 class="modal-title" id="viewModalLabel-{{ $rid }}">{{ $modalTitle }}</h5>
                             <div class="request-modal__meta">
                                 <span class="request-modal__ref">{{ $rid }}</span>
                                 <span>{{ $req->fullname }}</span>
@@ -49,7 +54,7 @@
                                 <span>{{ $req->created_at->format('M d, Y') }}</span>
                                 @endif
                                 <span class="badge badge-pill badge-{{ $statusColors[(int) $status] ?? 'secondary' }}">
-                                    {{ $statuses[(int) $status] ?? $status }}
+                                    {{ $labelMap[(int) $status] ?? $status }}
                                 </span>
                             </div>
                         </div>
@@ -179,7 +184,7 @@
                                             @unless (array_key_exists($status, $statuses))
                                                 <option value="{{ $status }}" selected>{{ $status }}</option>
                                             @endunless
-                                            @foreach ($statuses as $value => $label)
+                                            @foreach ($labelMap as $value => $label)
                                                 <option value="{{ $value }}" @selected((int) $status === $value)>
                                                     {{ $label }}
                                                 </option>
@@ -235,7 +240,7 @@
 @endforeach
 
 <!-- Delete Confirmation Bootstrap Modal -->
-<div class="modal fade request-modal" id="deleteConfirmModal" tabindex="-1" role="dialog"
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" role="dialog"
     aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">

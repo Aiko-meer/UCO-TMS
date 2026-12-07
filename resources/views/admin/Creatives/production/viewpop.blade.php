@@ -110,14 +110,19 @@
                                 <i class="material-icons">attachment</i>Attachment
                             </h6>
                             @if($req->publishing?->reference)
-                                <a href="{{ $req->publishing->reference }}" 
-                                target="_blank" 
-                                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center">
-                                    <i class="material-icons mr-1" style="font-size: 16px;">attachment</i> 
-                                    View Attachment
-                                </a>
+                                <div class="request-modal__file">
+                                    <span class="request-modal__file-icon"><i class="material-icons">link</i></span>
+                                    <span class="request-modal__file-name">
+                                        Reference / attachment link
+                                        <span class="request-modal__file-meta">{{ $req->publishing->reference }}</span>
+                                    </span>
+                                    <a href="{{ $req->publishing->reference }}" target="_blank" rel="noopener"
+                                        class="btn btn-sm btn-outline-primary">Open Link</a>
+                                </div>
                             @else
-                                <span class="text-muted">No attachment</span>
+                                <div class="request-modal__empty">
+                                    <i class="material-icons">link_off</i>No attachment provided.
+                                </div>
                             @endif
                         </section>
 

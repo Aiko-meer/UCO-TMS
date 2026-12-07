@@ -27,6 +27,7 @@ class SocialmediaController extends Controller
 
     $requests = Requestor::has('socmed')->orderBy('id', 'desc')->get();
     $users = User::where('user_type', 'content_team')->get();
+    $departments = Departments::orderBy('code')->get();
     // Inside your controller method:
     $year = request('year', date('Y')); // Defaults to current year if not selected
     $month = request('month', date('m')); // Defaults to current month if not selected
@@ -79,6 +80,7 @@ class SocialmediaController extends Controller
         'totalCount',
         'monthCount',
         'users',
+        'departments',
         ));
     }
 

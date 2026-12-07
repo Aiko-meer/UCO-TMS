@@ -86,40 +86,9 @@
                         <div class="form-group col-md-6">
                             <label for="department_org" class="font-weight-semibold text-dark small">Department / Organization <span class="text-danger">*</span></label>
                             <select name="department_org" id="department_org" class="form-control" required>
-                                        <option value="Arturo Eustaquio Libraries and Information Centre">Arturo Eustaquio Libraries and Information Centre</option>
-                                        <option value="Education Technology Centre">Education Technology Centre</option>
-                                        <option value="External Affairs and Institutional Development Centre">External Affairs and Institutional Development Centre</option>
-                                        <option value="Finance Department">Finance Department</option>
-                                        <option value="F45 Zamboanga">F45 Zamboanga</option>
-                                        <option value="General Services Department">General Services Department</option>
-                                        <option value="High School Department">High School Department</option>
-                                        <option value="Human Resources Department">Human Resources Department</option>
-                                        <option value="Institute of Technical Education">Institute of Technical Education</option>
-                                        <option value="Logistics and Procurement Department">Logistics and Procurement Department</option>
-                                        <option value="Management and Information Systems Department">Management and Information Systems Department</option>
-                                        <option value="Office of the Bldg. Admin (Lab. & HS)">Office of the Bldg. Admin (Lab. & HS)</option>
-                                        <option value="Office of the Vice President for Academic Affairs">Office of the Vice President for Academic Affairs</option>
-                                        <option value="Office of the Vice President for Administration">Office of the Vice President for Administration</option>
-                                        <option value="Office of the Vice President for Finance">Office of the Vice President for Finance</option>
-                                        <option value="Office of the University President">Office of the University President</option>
-                                        <option value="Quality Management Systems Department">Quality Management Systems Department</option>
-                                        <option value="Safety, Health, and Environment Department">Safety, Health, and Environment Department</option>
-                                        <option value="School of Allied Medicine">School of Allied Medicine</option>
-                                        <option value="School of Business and Management">School of Business and Management</option>
-                                        <option value="School of Criminal Justice">School of Criminal Justice</option>
-                                        <option value="School of Dentistry">School of Dentistry</option>
-                                        <option value="School of Education">School of Education</option>
-                                        <option value="School of Engineering, Information, Communications, and Technology">School of Engineering, Information, Communications, and Technology</option>
-                                        <option value="School of Liberal Arts and Sciences">School of Liberal Arts and Sciences</option>
-                                        <option value="Student Affairs and Services Department">Student Affairs and Services Department</option>
-                                        <option value="Summit Centre">Summit Centre</option>
-                                        <option value="University Bookstore and Merchandise">University Bookstore and Merchandise</option>
-                                        <option value="University Communications Department">University Communications Department</option>
-                                        <option value="University Registrar">University Registrar</option>
-                                        <option value="University Research and Development Centre">University Research and Development Centre</option>
-                                        <option value="UZ-Ipil Branch">UZ-Ipil Branch</option>
-                                        <option value="UZ-Pagadian Branch">UZ-Pagadian Branch</option>
-                                        <option value="Others">Others</option>
+                                @foreach($departments as $dep)
+                                <option value="{{ $dep->code }}">{{ $dep->code }}</option>
+                                @endforeach
                             </select>
                         </div>
 

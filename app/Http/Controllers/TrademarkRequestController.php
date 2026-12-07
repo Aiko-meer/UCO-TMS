@@ -16,8 +16,10 @@ class TrademarkRequestController extends Controller
     {
 
         $softCopies = TrademarkRequest::latest()->get();
+        $departments = \App\Models\Departments::orderBy('code')->get();
     return view('admin.trademark.index', compact(
             'softCopies',
+            'departments',
              ));
     }
 

@@ -42,7 +42,7 @@ class PhotographyController extends Controller
             })
             ->orderBy('id', 'desc')
             ->get();
-        $departments = Departments::all();
+        $departments = Departments::orderBy('code')->get();
         $actviepagi  = Requestor::with('photo')->paginate(5, ['*'], 'active_page');
         $archivepagi = Requestor::with('photo')->paginate(10);
         $monthpagi = Requestor::with('photo')->paginate(10);
