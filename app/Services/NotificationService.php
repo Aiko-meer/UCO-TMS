@@ -34,6 +34,16 @@ class NotificationService
     /** Maximum rows returned to the bell dropdown. */
     public int $limit;
 
+    /**
+     * Read keys for one account, fetched once per request instead of once per
+     * notification. Keyed by user id so a user switch can never reuse state.
+     *
+     * @var array<string, true>
+     */
+    private array $readKeys = [];
+
+    private ?int $readKeysUserId = null;
+
     public function __construct()
     {
         $this->windowDays = (int) config('notifications.window_days', 60);
@@ -80,6 +90,24 @@ class NotificationService
     }
 
     /**
+     * One build of the feed, shaped for the bell: the newest items plus the
+     * badge count. Callers that need all three numbers should use this instead
+     * of calling recent()/unreadCount()/totalCount() one after another.
+     *
+     * @return array{items: Collection<int, NotificationItem>, unread: int, total: int}
+     */
+    public function summary(?User $user, ?int $limit = null): array
+    {
+        $items = $this->forUser($user);
+
+        return [
+            'items'  => $items->take($limit ?? $this->limit),
+            'unread' => $items->where('read', false)->count(),
+            'total'  => $items->count(),
+        ];
+    }
+
+    /**
      * Mark one notification read for one user only.
      */
     public function markRead(?User $user, string $key): bool
@@ -92,6 +120,9 @@ class NotificationService
             ['user_id' => $user->id, 'notification_key' => $key],
             ['read_at' => now()]
         );
+
+        // The cached set is now stale for this account.
+        $this->forgetReadKeys();
 
         return true;
     }
@@ -106,17 +137,26 @@ class NotificationService
         }
 
         $keys = $this->forUser($user)->where('read', false)->pluck('key');
-        $count = 0;
 
-        foreach ($keys as $key) {
-            NotificationRead::updateOrCreate(
-                ['user_id' => $user->id, 'notification_key' => $key],
-                ['read_at' => now()]
-            );
-            $count++;
+        if ($keys->isEmpty()) {
+            return 0;
         }
 
-        return $count;
+        $now = now();
+        $rows = $keys->map(fn (string $key) => [
+            'user_id'          => $user->id,
+            'notification_key' => $key,
+            'read_at'          => $now,
+            'created_at'       => $now,
+            'updated_at'       => $now,
+        ])->all();
+
+        // One upsert instead of one updateOrCreate per notification.
+        NotificationRead::upsert($rows, ['user_id', 'notification_key'], ['read_at', 'updated_at']);
+
+        $this->forgetReadKeys();
+
+        return $keys->count();
     }
 
     /**
@@ -143,6 +183,7 @@ class NotificationService
     private function candidates(User $user): Collection
     {
         $since = now()->subDays($this->windowDays);
+        $readKeys = $this->readKeysFor($user);
         $items = collect();
 
         // --- Parent-row request types: socmed / photo / video / publishing ---
@@ -180,6 +221,7 @@ class NotificationService
                     email: $requestor->email,
                     status: (string) ($child->status ?? ''),
                     createdAt: $requestor->created_at,
+                    readKeys: $readKeys,
                 ));
             }
         }
@@ -203,6 +245,7 @@ class NotificationService
                     email: $row->email ?? null,
                     status: (string) ($row->status ?? ''),
                     createdAt: $row->created_at,
+                    readKeys: $readKeys,
                 ));
             }
         }
@@ -226,6 +269,7 @@ class NotificationService
                     email: $row->email ?? null,
                     status: (string) ($row->status ?? ''),
                     createdAt: $row->created_at,
+                    readKeys: $readKeys,
                 ));
             }
         }
@@ -254,6 +298,7 @@ class NotificationService
         ?string $email,
         string $status,
         ?Carbon $createdAt,
+        array $readKeys,
     ): NotificationItem {
         $key = $type.':'.$requestId;
 
@@ -270,9 +315,35 @@ class NotificationService
             email: $email,
             status: $status,
             createdAt: $createdAt,
-            read: $user->hasReadNotification($key),
+            read: isset($readKeys[$key]),
             openUrl: route('notifications.open', ['key' => $key]),
             dashboardUrl: $dashboardUrl,
         );
+    }
+
+    /**
+     * All notification keys this account has opened, as a lookup set.
+     * Loaded once per request so adding notifications never adds queries.
+     *
+     * @return array<string, true>
+     */
+    private function readKeysFor(User $user): array
+    {
+        if ($this->readKeysUserId !== $user->id) {
+            $this->readKeys = $user->readNotificationKeys()
+                ->flip()
+                ->map(fn () => true)
+                ->all();
+
+            $this->readKeysUserId = $user->id;
+        }
+
+        return $this->readKeys;
+    }
+
+    private function forgetReadKeys(): void
+    {
+        $this->readKeys = [];
+        $this->readKeysUserId = null;
     }
 }

@@ -27,14 +27,14 @@ class SocialmediaController extends Controller
     {
         // Fetches parent records along with their corresponding child information
 
-    $requests = Requestor::has('socmed')->orderBy('id', 'desc')->get();
+    $requests = Requestor::with('socmed.user')->has('socmed')->orderBy('id', 'desc')->get();
     $users = User::where('user_type', 'content_team')->get();
     $departments = Departments::orderBy('code')->get();
     // Inside your controller method:
     $year = request('year', date('Y')); // Defaults to current year if not selected
     $month = request('month', date('m')); // Defaults to current month if not selected
 
-    $archived = Requestor::with('socmed')
+    $archived = Requestor::with('socmed.user')
         ->whereHas('socmed', function ($query) use ($year, $month) {
             $query->where('status', 2)
                 ->whereYear('created_at', $year)

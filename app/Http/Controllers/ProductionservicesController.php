@@ -21,7 +21,7 @@ class ProductionservicesController extends Controller
     {
 
          $departments = Departments::orderBy('code')->get();
-         $requests = Requestor::with('publishing')
+         $requests = Requestor::with('publishing.user')
          ->whereHas('publishing', function ($query) {$query->where('specification', 'production');})->orderBy('id', 'desc')->get();
          $users = User::whereIn('user_type', ['creative_team', 'creative_admin'])
     ->withCount([
@@ -49,7 +49,7 @@ class ProductionservicesController extends Controller
         // every finished request and let its own selectors narrow the list.
         $year = request('year');
         $month = request('month');
-         $archived = Requestor::with('publishing')
+         $archived = Requestor::with('publishing.user')
             ->whereHas('publishing', function ($query) use ($year, $month) {
                 $query->whereIn('status', [1, 4])
                     ->where('specification', 'production')

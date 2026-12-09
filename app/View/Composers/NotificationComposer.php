@@ -28,8 +28,9 @@ class NotificationComposer
 
         if ($user) {
             try {
-                $items = $this->notifications->recent($user);
-                $unread = $this->notifications->unreadCount($user);
+                $summary = $this->notifications->summary($user);
+                $items = $summary['items'];
+                $unread = $summary['unread'];
             } catch (\Throwable $e) {
                 // A broken feed must never take down the whole page.
                 report($e);

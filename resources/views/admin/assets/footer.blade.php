@@ -39,6 +39,9 @@
         <script src="{{ asset('assets/vendor/list.min.js') }}"></script>
         <script src="{{ asset('assets/js/list.js') }}"></script>
 
+        <!-- Action-column menus (keeps dropdowns visible inside scrollable tables) -->
+        <script src="{{ asset('assets/js/action-menu.js') }}"></script>
+
         <!-- Table pagination (10 rows per page) -->
         <script src="{{ asset('assets/js/table-pagination.js') }}"></script>
 

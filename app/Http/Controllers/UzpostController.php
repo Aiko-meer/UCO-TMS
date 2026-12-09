@@ -29,7 +29,7 @@ class UzpostController extends Controller
     {
         $departments = Departments::orderBy('code')->get();
 
-        $base = fn () => Requestor::with('publishing')
+        $base = fn () => Requestor::with('publishing.user')
             ->whereHas('publishing', function ($query) {
                 $query->where('specification', self::SPECIFICATION);
             });

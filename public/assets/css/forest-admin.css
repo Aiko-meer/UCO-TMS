@@ -547,6 +547,32 @@ body.layout-app .dropdown-divider {
     border-color: var(--admin-line-soft);
 }
 
+/* Table action menus: .table-responsive scrolls on both axes and clips an open
+   dropdown, so action-menu.js moves the open menu to <body>. These rules keep
+   the relocated menu readable and above the table while it is open. */
+body.layout-app .action-menu-portal .dropdown-menu {
+    position: fixed;
+    right: auto;
+    margin: 0;
+    z-index: 1060;
+    max-width: min(320px, calc(100vw - 16px));
+}
+
+body.layout-app .action-menu-portal .dropdown-item {
+    white-space: nowrap;
+}
+
+/* Keep the three-dot toggle on one line and give it room for its caret; the
+   24px header width used by the table partials is too narrow for the pill. */
+body.layout-app .table-responsive th:last-child,
+body.layout-app .table-responsive td.text-right {
+    white-space: nowrap;
+}
+
+body.layout-app .table-responsive th:last-child {
+    min-width: 56px;
+}
+
 /* Notifications dropdown */
 body.layout-app .dropdown-notifications .dropdown-menu {
     width: 340px;

@@ -8,6 +8,12 @@
         'rejected' => ['label' => 'Rejected', 'color' => '#A8574A', 'icon' => 'cancel'],
     ];
     $completedColor = '#1F3D2B';
+    // Completed work is not a workflow state of the table columns, but it is
+    // part of the activity snapshot, so the cards get their own fifth entry.
+    // Icon must exist in the bundled Material Icons font (task_alt does not).
+    $overviewCards = $overviewStatuses + [
+        'completed' => ['label' => 'Completed', 'color' => $completedColor, 'icon' => 'done_all'],
+    ];
     $overviewServices = [
         'socmed' => ['label' => 'Social Media', 'detail' => 'Socmed request information', 'icon' => 'share', 'color' => '#4F7D5C'],
         'layout' => ['label' => 'Layout', 'detail' => 'Publication · Layout', 'icon' => 'view_quilt', 'color' => '#5E8C74'],
@@ -78,7 +84,7 @@
     .request-overview .ro-total__label { color: var(--faint); font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; }
 
     /* ---------- Status cards ---------- */
-    .request-overview .ro-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .request-overview .ro-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
     .request-overview .ro-stat { position: relative; overflow: hidden; padding: 18px 18px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(15, 30, 19, .04), 0 12px 28px -22px rgba(15, 30, 19, .35); transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s var(--ease); }
     .request-overview .ro-stat::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--status-color); }
     .request-overview .ro-stat:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--status-color) 32%, var(--line)); box-shadow: 0 16px 32px -20px color-mix(in srgb, var(--status-color) 42%, transparent); }
@@ -220,7 +226,7 @@
     </div>
 
     <div class="ro-stats">
-        @foreach ($overviewStatuses as $status => $meta)
+        @foreach ($overviewCards as $status => $meta)
             @php
                 $count = $requestStatusSummary[$status];
                 $percentage = $requestGrandTotal > 0 ? round(($count / $requestGrandTotal) * 100, 1) : 0;

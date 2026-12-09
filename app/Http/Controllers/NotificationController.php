@@ -69,12 +69,12 @@ class NotificationController extends Controller
     public function feed(Request $request)
     {
         $user = $request->user();
-        $recent = $this->notifications->recent($user);
+        $summary = $this->notifications->summary($user);
 
         return response()->json([
-            'html' => view('admin.assets.notif-items', ['items' => $recent])->render(),
-            'count' => $this->notifications->totalCount($user),
-            'unread' => $this->notifications->unreadCount($user),
+            'html' => view('admin.assets.notif-items', ['items' => $summary['items']])->render(),
+            'count' => $summary['total'],
+            'unread' => $summary['unread'],
         ]);
     }
 
@@ -84,10 +84,11 @@ class NotificationController extends Controller
     public function count(Request $request)
     {
         $user = $request->user();
+        $summary = $this->notifications->summary($user, 1);
 
         return response()->json([
-            'unread' => $this->notifications->unreadCount($user),
-            'total' => $this->notifications->totalCount($user),
+            'unread' => $summary['unread'],
+            'total' => $summary['total'],
         ]);
     }
 

@@ -30,24 +30,22 @@ class PhotographyController extends Controller
                 }
             ])
             ->get();
-        $mytasks = Requestor::withWhereHas('photo', function ($query) {
-            $query->where('produce', auth()->user()->employee_id)
-                ->whereIn('status', [1, 2]); // change to what you decide in point 1
-        })
+        $mytasks = Requestor::with('photo.user')
+            ->withWhereHas('photo', function ($query) {
+                $query->where('produce', auth()->user()->employee_id)
+                    ->whereIn('status', [1, 2]); // change to what you decide in point 1
+            })
             ->latest('request_id')
             ->get();
         // Fetches parent records along with their corresponding child information
-        $requests = Requestor::has('photo')
+        $requests = Requestor::with('photo.user')
+            ->has('photo')
             ->whereHas('photo', function ($query) {
                 $query->whereIn('category', ['photo', 'audio', 'soft copy']);
             })
             ->orderBy('id', 'desc')
             ->get();
         $departments = Departments::orderBy('code')->get();
-        $actviepagi  = Requestor::with('photo')->paginate(5, ['*'], 'active_page');
-        $archivepagi = Requestor::with('photo')->paginate(10);
-        $monthpagi = Requestor::with('photo')->paginate(10);
-        $listpagi = Requestor::with('photo')->paginate(5);
         $totalRequests = Requestor::count();
         // 2. Get counts for each status
         // If 'status' is inside the related 'information' table:
@@ -74,7 +72,6 @@ class PhotographyController extends Controller
         $inProgressPercentage = $totalRequests > 0 ? round(($inProgressCount / $totalRequests) * 100) : 0;
         $postedPercentage = $totalRequests > 0 ? round(($postedCount / $totalRequests) * 100) : 0;
         $approvalPercentage = $totalRequests > 0 ? round(($approvalCount / $totalRequests) * 100) : 0;
-        $requestors = Requestor::orderBy('l_name')->get();
         // null / empty = "All". On the very first visit (no URL value) use the current month and year.
         $month = request()->has('month') ? request('month') : now()->month;
         $year  = request()->has('year')  ? request('year')  : now()->year;
@@ -82,7 +79,7 @@ class PhotographyController extends Controller
         $month = $month === null || $month === '' ? null : min(12, max(1, (int) $month));
         $year  = $year  === null || $year  === '' ? null : (int) $year;
 
-        $archived = Requestor::with('photo')
+        $archived = Requestor::with('photo.user')
             ->whereHas('photo', function ($q) use ($month, $year) {
                 $q->where('status', 2)
                     ->when($year,  fn($q) => $q->whereYear('created_at', $year))
@@ -93,10 +90,6 @@ class PhotographyController extends Controller
             'departments',
             'requests',
             'archived',
-            'actviepagi',
-            'archivepagi',
-            'monthpagi',
-            'listpagi',
             'postedCount',
             'approvalCount',
             'monthCount',
@@ -106,7 +99,6 @@ class PhotographyController extends Controller
             'approvalPercentage',
             'inProgressCount',
             'users',
-            'requestors',
             'mytasks',
             'month',
             'year'

@@ -24,7 +24,7 @@ class LayoutservicesController extends Controller
     {
 
         $departments = Departments::orderBy('code')->get();
-        $mytasks = Requestor::with('publishing')
+        $mytasks = Requestor::with('publishing.user')
             ->whereHas('publishing', function ($query) {
                 $query->where('specification', 'layout')
                     ->whereIn('status', [2, 4]) // In Progress or Approved/Sent
@@ -51,7 +51,7 @@ class LayoutservicesController extends Controller
                 }
             ])
             ->get();
-        $requests = Requestor::with('publishing')
+        $requests = Requestor::with('publishing.user')
             ->whereHas(
                 'publishing',
                 function ($query) {
@@ -93,7 +93,7 @@ class LayoutservicesController extends Controller
         $year = request('year');
         $month = request('month');
 
-        $archived = Requestor::with('publishing')
+        $archived = Requestor::with('publishing.user')
             ->whereHas('publishing', function ($query) use ($year, $month) {
                 $query->whereIn('status', [1, 4])->where('specification', 'layout'); // Adjust statuses as needed
 
@@ -105,10 +105,6 @@ class LayoutservicesController extends Controller
                 }
             })
             ->get();
-        $actviepagi  = Requestor::with('publishing')->paginate(5, ['*'], 'active_page');
-        $archivepagi = Requestor::with('publishing')->paginate(10);
-        $monthpagi = Requestor::with('publishing')->paginate(10);
-        $listpagi = Requestor::with('publishing')->paginate(5);
 
         // 3. Calculate percentages safely (avoiding division by zero)
         $inProgressPercentage = $totalRequests > 0 ? round(($inProgressCount / $totalRequests) * 100) : 0;
@@ -124,10 +120,6 @@ class LayoutservicesController extends Controller
             'monthCount',
             'totalCount',
             'archived',
-            'actviepagi',
-            'archivepagi',
-            'monthpagi',
-            'listpagi',
             'inProgressPercentage',
             'pendingPercentage',
             'approvalPercentage',

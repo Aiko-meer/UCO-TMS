@@ -34,6 +34,7 @@ class NotificationTest extends TestCase
             $table->string('password');
             $table->string('user_type')->default('admin');
             $table->string('employee_id')->nullable();
+            $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -90,13 +91,18 @@ class NotificationTest extends TestCase
 
     private function makeUser(string $type = 'admin', string $email = 'a@uz.edu.ph'): User
     {
-        return User::create([
+        $user = User::create([
             'fullname' => 'Test '.$type,
             'email' => $email,
             'password' => bcrypt('secret'),
             'user_type' => $type,
             'employee_id' => 'EMP-'.substr(md5($email), 0, 6),
         ]);
+
+        // Routes sit behind the "verified" middleware (Phase 2).
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return $user;
     }
 
     private function makeSocmedRequest(string $requestId = 'abc123'): Requestor

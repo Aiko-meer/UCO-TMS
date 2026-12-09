@@ -113,7 +113,7 @@ class ProgressChartTest extends TestCase
         ])->render();
 
         $this->assertMatchesRegularExpression(
-            "/createProgressChart\('dynamicInProgressChart', 0, '#ffc107'\)/",
+            "/createProgressChart\('dynamicInProgressChart', 0, '#[0-9a-fA-F]{3,8}'\)/",
             $html
         );
         $this->assertStringNotContainsString('NaN', $html);

@@ -26,17 +26,12 @@ class VideoController extends Controller
         $users = User::orderBy('fullname')->get();
 
         // Video requests only: the child row's category marks it as video.
-        $base = fn () => Requestor::with('photo')
+        $base = fn () => Requestor::with('photo.user')
             ->whereHas('photo', function ($query) {
                 $query->whereIn('category', ['vid', 'video', 'videography']);
             });
 
         $requests = $base()->orderBy('id', 'desc')->get();
-
-        $actviepagi = $base()->paginate(5, ['*'], 'active_page');
-        $archivepagi = $base()->paginate(10, ['*'], 'archive_page');
-        $monthpagi = $base()->paginate(10, ['*'], 'month_page');
-        $listpagi = $base()->paginate(5, ['*'], 'list_page');
 
         $month = request('month', date('m'));
         $year = request('year', date('Y'));
@@ -53,11 +48,7 @@ class VideoController extends Controller
             'departments',
             'users',
             'requests',
-            'archived',
-            'actviepagi',
-            'archivepagi',
-            'monthpagi',
-            'listpagi'
+            'archived'
         ));
     }
 }
