@@ -99,7 +99,7 @@ class AccountController extends Controller
                 'required',
                 'string',
                 'confirmed',
-                Password::min(8)->mixedCase()->numbers()->symbols(),
+                Password::defaults(),
             ],
         ], [
             'current_password.required' => 'Enter your current password.',

@@ -195,6 +195,7 @@
                             @endif
                         </section>
                     </form>
+                    @include('admin.partials.request-history', ['requestId' => $rid])
                 </div>
 
                 <!-- Footer -->

@@ -103,9 +103,9 @@
                             <i class="material-icons">attachment</i>ID Attachment
                         </h6>
                         @if ($soft->id_attachment)
-                        <a href="{{ asset('storage/' . $soft->id_attachment) }}" target="_blank" rel="noopener"
+                        <a href="{{ \App\Support\SecureFile::url($soft->id_attachment) }}" target="_blank" rel="noopener"
                             class="d-inline-block" title="Click to view the full image">
-                            <img src="{{ asset('storage/' . $soft->id_attachment) }}" alt="Attached student ID"
+                            <img src="{{ \App\Support\SecureFile::url($soft->id_attachment) }}" alt="Attached student ID"
                                 class="img-fluid rounded" style="max-height: 260px; border: 1px solid #E0E7D8;">
                         </a>
                         <p class="request-modal__value request-modal__value--muted mt-2 mb-0">Click the image to open the full size.</p>
@@ -115,6 +115,7 @@
                         </div>
                         @endif
                     </section>
+                    @include('admin.partials.request-history', ['requestId' => $soft->request_id])
                 </div>
 
                 <div class="modal-footer">

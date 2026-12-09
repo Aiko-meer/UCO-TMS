@@ -1049,6 +1049,12 @@
                                 <span class="rounded-full px-3 py-1 text-xs font-bold ${TRACK_TONES[p.tone]||TRACK_TONES.info}">${esc(p.status)}</span>
                             </div>`).join('')}
                         </div>
+                        ${(data.history && data.history.length) ? `<div class="mt-6">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-forest-500">Progress</p>
+                            <ol class="mt-2 space-y-1 border-l-2 border-forest-200 pl-4">
+                                ${data.history.map(h=>`<li class="text-sm"><span class="font-medium">${esc(h.text)}</span> <span class="text-xs text-forest-500">${esc(fmtDate(h.at))}</span></li>`).join('')}
+                            </ol>
+                        </div>` : ''}
                     </div>`;
             } catch (err) {
                 trackMsg.textContent = 'Network error. Please check your connection and try again.';

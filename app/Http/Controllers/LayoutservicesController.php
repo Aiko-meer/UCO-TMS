@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreLayoutRequest;
 use App\Models\Socmed_request;
 use App\Models\Departments;
 use App\Models\User;
@@ -135,28 +136,10 @@ class LayoutservicesController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    public function store(StoreLayoutRequest $request)
     {
         // 1. Validate all form inputs matching your models
-        $validatedData = $request->validate([
-            'f_name' => 'required|string',
-            'l_name' => 'required|string',
-            'middle' => 'nullable|string',
-            'department' => 'required|string',
-            'email' => 'required|email',
-            'date_needed' => 'required|string',
-            'section' => 'required|string',
-            'category' => 'required|string',
-            'other_category' => 'nullable|string',
-            'purpose' => 'required|string',
-            'content_info' => 'nullable|string',
-            'content_attachment' => 'url|nullable',
-            'approve' => 'required|string',
-            'specification_sod' => 'nullable|string',
-            'category_sod' => 'nullable|string',
-            'date_needed_socmed' => 'nullable|string'
-
-        ]);
+        $validatedData = $request->validated();
 
         // The reference number is generated outside the transaction so the
         // exact value that is written to the database can be returned to the
@@ -241,6 +224,7 @@ class LayoutservicesController extends Controller
     {
         DB::transaction(function () use ($request_id, $request) {
             $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+            $this->authorizeTaskUpdate($request, $req);
 
             $updateData = [];
 
@@ -264,6 +248,7 @@ class LayoutservicesController extends Controller
     public function markAsSent(Request $request, $request_id)
     {
         $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('supervise', $req);
 
         // Update your status or database fields here
         $req->status = 4; // Approved / Sent
@@ -279,6 +264,7 @@ class LayoutservicesController extends Controller
     public function markasDone(Request $request, $request_id)
     {
         $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('work', $req);
 
         // Update your status or database fields here
         $req->status = 1; // Done
@@ -291,6 +277,7 @@ class LayoutservicesController extends Controller
     public function markAsDenied(Request $request, $request_id)
     {
         $softCopy = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('supervise', $softCopy);
         $softCopy->status = 3; // 2 = Rejected / Denied
         $softCopy->date_approved = null;
         $softCopy->save();
@@ -312,10 +299,12 @@ class LayoutservicesController extends Controller
 
     public function destroy($request_id)
     {
+        \Illuminate\Support\Facades\Gate::authorize('supervise', \App\Models\Publishing_request_informaitons::class);
         DB::transaction(function () use ($request_id) {
             // 1. Delete from child and parent tables for publishing requests
             $publishingInfo = Publishing_request_informaitons::where('request_id', $request_id)->first();
             if ($publishingInfo) {
+                \App\Models\RequestLog::record($publishingInfo->specification ?: 'layout', $request_id, 'deleted');
                 // Optional: Delete physical files associated with reference/albums if stored locally
                 // if ($publishingInfo->reference) { ... }
                 $publishingInfo->delete();
@@ -346,6 +335,7 @@ class LayoutservicesController extends Controller
         abort_if(empty($employeeId), 403, 'Your account has no employee ID.');
 
         $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('take', $req);
         $req->update(['status' => 2, 'produce' => $employeeId]);
 
         SafeBroadcast::dispatch(SocmedRequestUpdated::class);
@@ -359,6 +349,7 @@ class LayoutservicesController extends Controller
         ]);
 
         $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('supervise', $req);
         $req->update(['status' => 2, 'produce' => $data['user_assigned']]);
 
         SafeBroadcast::dispatch(SocmedRequestUpdated::class);

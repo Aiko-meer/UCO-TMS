@@ -1,6 +1,9 @@
 <?php
 
 namespace App\Http\Controllers;
+
+use App\Http\Requests\StoreSoftcopyRequest;
+use App\Support\SecureFile;
 use App\Models\Soft_copy_requests;
 use App\Models\User;
 use App\Models\TrademarkRequest;
@@ -48,7 +51,7 @@ class SoftcopyController extends Controller
             ));
     }
 
-    function store(Request $request)
+    function store(StoreSoftcopyRequest $request)
     {
        // 1. Generate a unique 6-character random request ID first
         do {
@@ -56,35 +59,14 @@ class SoftcopyController extends Controller
         } while (Soft_copy_requests::where('request_id', $randomRequestId)->exists());
 
         // 2. Validate only the user inputs coming from the form
-        $validatedData = $request->validate([
-            'f_name'        => 'required|string|max:255',
-            'middle_name'   => 'nullable|string|max:255',
-            'l_name'        => 'required|string|max:255',
-            'email'         => ['required', 'email', 'regex:/@uz\.edu\.ph$/'],
-            'number'        => 'required|string|max:20',
-            'is_graduating' => 'required|in:Yes,No',
-            'school_level'  => 'required|string',
-            'program'       => 'required|string|max:255',
-            'year_level'    => 'required|string',
-            'grad'          => 'nullable|string|max:10',
-            'date_photo'    => 'required|date',
-            'id_number'     => 'required|string',
-            'id_attachment' => 'required|image|mimes:jpeg,png,jpg|max:10240',
-        ]);
+        $validatedData = $request->validated();
 
         // 3. Handle file upload safely without spaces or special chars
             if ($request->hasFile('id_attachment')) {
                 $file = $request->file('id_attachment');
                 
-                // Clean the original filename (removes spaces, special characters, dots)
-                $cleanOriginalName = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
-                $cleanOriginalName = Str::slug($cleanOriginalName);
-                
-                // Generate a safe, clean filename
-                $filename = time() . '-' . Str::slug($validatedData['l_name']) . '-' . $cleanOriginalName . '.' . $file->getClientOriginalExtension();
-                
-                // Store in storage/app/public/id_attachments
-                $path = $file->storeAs('id_attachments', $filename, 'public');
+                // Private storage + random name; shown only through the logged-in files.show route
+                $path = SecureFile::store($file, 'id_attachments', $validatedData['l_name']);
                 
                 // Force override $validatedData['id_attachment'] with the string path
                 $validatedData['id_attachment'] = $path;

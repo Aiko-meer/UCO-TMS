@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUzpostRequest;
 use App\Models\Departments;
 use App\Models\Publishing_request_informaitons;
 use App\Models\Requestor;
@@ -97,20 +98,9 @@ class UzpostController extends Controller
         ));
     }
 
-    public function store(Request $request)
+    public function store(StoreUzpostRequest $request)
     {
-        $validatedData = $request->validate([
-            'f_name' => 'required|string',
-            'l_name' => 'required|string',
-            'middle' => 'nullable|string',
-            'department' => 'required|string',
-            'email' => 'required|email',
-            'date_needed' => 'required|string',
-            'section' => 'required|string',
-            'purpose' => 'required|string',
-            'content_attachment' => 'required|url',
-            'approve' => 'required|string',
-        ]);
+        $validatedData = $request->validated();
 
         DB::beginTransaction();
 
@@ -161,6 +151,7 @@ class UzpostController extends Controller
 
         try {
             $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+            $this->authorizeTaskUpdate($request, $req);
 
             $req->update([
                 'status' => $request->input('status'),
@@ -172,6 +163,10 @@ class UzpostController extends Controller
             SafeBroadcast::dispatch(SocmedRequestUpdated::class);
 
             return redirect()->back()->with('success', 'Request updated successfully!');
+        } catch (\Illuminate\Auth\Access\AuthorizationException $e) {
+            DB::rollBack();
+
+            throw $e; // a 403 must stay a 403, not become an error message
         } catch (\Throwable $e) {
             DB::rollBack();
 
@@ -185,6 +180,7 @@ class UzpostController extends Controller
         abort_if(empty($employeeId), 403, 'Your account has no employee ID.');
 
         $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('take', $req);
 
         $req->update([
             'status'  => 2, // In Progress
@@ -203,6 +199,7 @@ class UzpostController extends Controller
         ]);
 
         $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('supervise', $req);
 
         $req->update([
             'status'  => 2, // In Progress

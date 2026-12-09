@@ -156,7 +156,7 @@
                             @if(!empty($albumPath))
                                 <div class="request-modal__file">
                                     @if($albumIsImage)
-                                        <img src="{{ asset($albumPath) }}" alt="Album photo" class="request-modal__file-thumb">
+                                        <img src="{{ \App\Support\SecureFile::url($albumPath) }}" alt="Album photo" class="request-modal__file-thumb">
                                     @else
                                         <span class="request-modal__file-icon"><i class="material-icons">description</i></span>
                                     @endif
@@ -164,7 +164,7 @@
                                         {{ basename($albumPath) }}
                                         <span class="request-modal__file-meta">{{ $albumIsImage ? 'Image file' : strtoupper($albumExt ?: 'File') . ' file' }}</span>
                                     </span>
-                                    <a href="{{ asset($albumPath) }}" target="_blank" rel="noopener noreferrer"
+                                    <a href="{{ \App\Support\SecureFile::url($albumPath) }}" target="_blank" rel="noopener noreferrer"
                                        class="btn btn-sm btn-outline-primary">
                                         {{ $albumIsImage ? 'View Full Size' : 'Open File' }}
                                     </a>
@@ -263,6 +263,7 @@
                                 </div>
                             </div>
                         </div>
+                        @include('admin.partials.request-history', ['requestId' => $req->request_id])
                     </div>
 
                     {{-- ===== Footer ===== --}}

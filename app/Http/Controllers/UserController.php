@@ -51,7 +51,7 @@ class UserController extends Controller
             $validatedData = $request->validate([
                 'emp_id'    => 'required|string|unique:users,employee_id',
                 'name'      => 'required|string|unique:users,fullname',
-                'password'  => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols()],
+                'password'  => ['required', 'string', Password::defaults()],
                 'email'     => 'required|email|unique:users,email',
                 'user_type' => 'required|string',
                 'image'     => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
@@ -68,11 +68,11 @@ class UserController extends Controller
 
                 if ($request->hasFile('image')) {
                     $file = $request->file('image');
-                    $filename = time() . '_' . $file->getClientOriginalName();
+                    $filename = now()->format('YmdHis') . '_' . \Illuminate\Support\Str::random(10) . '.' . $file->extension();
                     $imagePath = $file->storeAs('profile', $filename, 'public');
                 }
 
-                User::create([
+                $newUser = User::create([
                     'employee_id' => $validatedData['emp_id'],
                     'fullname'    => $validatedData['name'],
                     'password'    => Hash::make($validatedData['password']),
@@ -83,8 +83,19 @@ class UserController extends Controller
                 ]);
 
                 DB::commit();
+
+                // Email the new person a verification link. If mail is not set up
+                // yet the account is still saved; they can use "Resend" after login.
+                $mailNote = ' A verification email was sent to '.$newUser->email.'.';
+                try {
+                    $newUser->sendEmailVerificationNotification();
+                } catch (\Throwable $e) {
+                    Log::warning('Verification email failed for user '.$newUser->id.': '.$e->getMessage());
+                    $mailNote = ' The verification email could not be sent; they can use "Resend" after logging in.';
+                }
+
                 SafeBroadcast::dispatch(SocmedRequestUpdated::class);
-                return redirect()->back()->with('success', 'User saved successfully!');
+                return redirect()->back()->with('success', 'User saved successfully!'.$mailNote);
 
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -102,10 +113,7 @@ class UserController extends Controller
                 'password' => [
                     'required',
                     'string',
-                    Password::min(8)
-                        ->mixedCase() // Requires uppercase & lowercase
-                        ->numbers()   // Requires numbers
-                        ->symbols(),  // Requires special characters
+                    Password::defaults(), // rule is defined in AppServiceProvider
                     'confirmed',  // Automatically looks for 'password_confirmation' field
                     
                     // Custom rule to ensure new password !== old password

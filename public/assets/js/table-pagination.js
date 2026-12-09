@@ -117,8 +117,9 @@
         // Reset only our own hiding classes; List.js filters are inline styles.
         rows.forEach(function (row) { row.classList.remove(HIDDEN_CLASS); });
 
+        // Skip rows hidden by List.js (inline style) or by the status filter (request-filters.js)
         var active = rows.filter(function (row) {
-            return row.style.display !== 'none';
+            return row.style.display !== 'none' && !row.classList.contains('row-filtered-out');
         });
 
         var totalPages = Math.max(1, Math.ceil(active.length / PAGE_SIZE));

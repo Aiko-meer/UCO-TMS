@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\TrademarkRequest;
+
+use App\Http\Requests\StoreTrademarkRequest;use App\Models\TrademarkRequest;
 use App\Models\Soft_copy_requests;
 use App\Models\Publishing_requests;
 use App\Models\Photo_vid_requests;
@@ -23,34 +24,14 @@ class TrademarkRequestController extends Controller
              ));
     }
 
-    public function store(Request $request)
+    public function store(StoreTrademarkRequest $request)
     {
     // 1. Generate a unique 6-character random request ID first
         do {
             $randomRequestId = Str::random(6);
         } while (TrademarkRequest::where('request_id', $randomRequestId)->exists());    
     // 2. Validate incoming form inputs
-        $validated = $request->validate([
-            'salutation'             => 'required|string',
-            'f_name'                 => 'required|string|max:255',
-            'middle_name'            => 'nullable|string|max:255',
-            'l_name'                 => 'required|string|max:255',
-            'category_requestor'     => 'required|string',
-            'position'               => 'required|string',
-            'department_org'         => 'required|string',
-            'contact_number'         => 'required|string',
-            'email'                  => 'required|email',
-            'office_address'         => 'required|string',
-            'trademark_to_use'       => 'required|string',
-            'date_to_use'            => 'required|date',
-            'category_trademark_use' => 'required|string',
-            'target_audience'        => 'required|string',
-            'materials_media'        => 'required|string',
-            'location_use'           => 'required|string',
-            'purpose_of_use'         => 'required|string',
-            'note'                   => 'nullable|string',
-            'approved_by'            => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         // 3. Default status (0 = Pending)
         $validated['status'] = 0;

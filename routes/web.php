@@ -4,6 +4,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CreativeArchiveExportController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\LayoutservicesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\NotificationController;
@@ -12,7 +13,9 @@ use App\Http\Controllers\PhotographyController;
 use App\Http\Controllers\ProductionservicesController;
 use App\Http\Controllers\PublishingserviceController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RequestHistoryController;
 use App\Http\Controllers\RequestTrackingController;
+use App\Http\Controllers\SecureFileController;
 use App\Http\Controllers\SocialmediaController;
 use App\Http\Controllers\SocmedArchiveExportController;
 use App\Http\Controllers\SoftcopyController;
@@ -75,11 +78,27 @@ Route::redirect('/admin-login', '/login');
 | types (admin and superadmin can always open everything).
 */
 
+// Logged in, but the email does not have to be verified yet
 Route::middleware('auth')->group(function () {
-
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')->name('verification.send');
+});
+
+// Logged in AND email verified: everything else lives here
+Route::middleware(['auth', 'verified'])->group(function () {
+
     // ----- Any logged-in user -----
+    // Request history (role -> forms is checked inside the controller)
+    Route::get('/requests/{requestId}/history', [RequestHistoryController::class, 'show'])
+        ->where('requestId', '[A-Za-z0-9]{1,20}')->middleware('throttle:60,1')->name('requests.history');
+    // Uploaded files: role is checked inside the controller (folder by folder)
+    Route::get('/files/{folder}/{filename}', [SecureFileController::class, 'show'])
+        ->middleware('throttle:120,1')->name('files.show');
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.home');
     Route::get('/admin/account', [AccountController::class, 'dashboard'])->name('admin.account');
     Route::put('/admin/account', [AccountController::class, 'updateBasic'])->name('admin.account.update');

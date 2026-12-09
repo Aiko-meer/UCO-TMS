@@ -1,0 +1,39 @@
+/* Phase 5: dashboard polish for phones and tablets.
+   Loaded after forest-admin.css so these rules win. */
+
+/* The search / status toolbar sits inside the scrolling table wrapper.
+   Pin it to the left so it stays on screen while a wide table scrolls sideways. */
+.table-responsive > .card-header {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+}
+
+@media (max-width: 767.98px) {
+    .table-responsive > .card-header {
+        padding: .75rem;
+    }
+
+    .status-filter .form-control {
+        flex: 1 1 10rem;
+    }
+
+    /* Pagination: centred, wraps instead of overflowing, easier to tap */
+    .table-pagination {
+        justify-content: center !important;
+        gap: .5rem;
+        text-align: center;
+    }
+
+    .table-pagination .pagination {
+        justify-content: center;
+    }
+
+    .table-pagination .page-link {
+        min-height: 2.25rem;
+        min-width: 2.25rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+}

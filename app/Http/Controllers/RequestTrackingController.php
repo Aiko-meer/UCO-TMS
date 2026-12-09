@@ -2,43 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\RequestLog;
 use App\Models\Requestor;
 use App\Models\Soft_copy_requests;
 use App\Models\TrademarkRequest;
+use App\Support\RequestStatus;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class RequestTrackingController extends Controller
 {
-    // status value => [label, tone]
-    private const SOCMED_STATUSES = [
-        0 => ['Pending', 'warning'],
-        1 => ['Approved', 'success'],
-        2 => ['Posted', 'success'],
-        3 => ['Rejected', 'danger'],
-    ];
-
-    private const PUBLISHING_STATUSES = [
-        0 => ['Pending', 'warning'],
-        1 => ['Approved', 'success'],
-        2 => ['In progress', 'info'],
-        3 => ['Rejected', 'danger'],
-        4 => ['For approval', 'primary'],
-    ];
-
-    private const PHOTO_STATUSES = [
-        0 => ['Pending', 'warning'],
-        1 => ['Approved', 'success'],
-        2 => ['Done', 'success'],
-        3 => ['Rejected', 'danger'],
-    ];
-
-    private const RELEASE_STATUSES = [
-        0 => ['Pending', 'warning'],
-        1 => ['Done', 'success'],
-        2 => ['Rejected', 'danger'],
-    ];
-
     public function show(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -65,13 +38,13 @@ class RequestTrackingController extends Controller
         if ($softCopy = Soft_copy_requests::where('request_id', $ref)->first()) {
             $storedId ??= $softCopy->request_id;
             $submittedAt ??= $softCopy->created_at;
-            $parts[] = $this->part('Soft Copy Request', $softCopy->status, self::RELEASE_STATUSES);
+            $parts[] = $this->part('Soft Copy Request', $softCopy->status, RequestStatus::RELEASE);
         }
 
         if ($trademark = TrademarkRequest::where('request_id', $ref)->first()) {
             $storedId ??= $trademark->request_id;
             $submittedAt ??= $trademark->created_at;
-            $parts[] = $this->part('Trademark Request', $trademark->status, self::RELEASE_STATUSES);
+            $parts[] = $this->part('Trademark Request', $trademark->status, RequestStatus::RELEASE);
         }
 
         if ($parts === []) {
@@ -84,6 +57,7 @@ class RequestTrackingController extends Controller
             'request_id' => $storedId,
             'submitted_at' => $submittedAt?->toIso8601String(),
             'parts' => $parts,
+            'history' => RequestLog::publicTimeline($storedId),
         ]);
     }
 
@@ -128,7 +102,7 @@ class RequestTrackingController extends Controller
             $matches[] = $this->summary(
                 $softCopy->request_id,
                 $softCopy->created_at,
-                [$this->part('Soft Copy Request', $softCopy->status, self::RELEASE_STATUSES)]
+                [$this->part('Soft Copy Request', $softCopy->status, RequestStatus::RELEASE)]
             );
         }
 
@@ -142,7 +116,7 @@ class RequestTrackingController extends Controller
             $matches[] = $this->summary(
                 $trademark->request_id,
                 $trademark->created_at,
-                [$this->part('Trademark Request', $trademark->status, self::RELEASE_STATUSES)]
+                [$this->part('Trademark Request', $trademark->status, RequestStatus::RELEASE)]
             );
         }
 
@@ -163,19 +137,19 @@ class RequestTrackingController extends Controller
         $parts = [];
 
         if ($requestor->socmed) {
-            $parts[] = $this->part('Social Media Request', $requestor->socmed->status, self::SOCMED_STATUSES);
+            $parts[] = $this->part('Social Media Request', $requestor->socmed->status, RequestStatus::SOCMED);
         }
 
         if ($requestor->publishing) {
             $parts[] = $this->part(
                 $this->publishingType($requestor->publishing->specification),
                 $requestor->publishing->status,
-                self::PUBLISHING_STATUSES
+                RequestStatus::PUBLISHING
             );
         }
 
         if ($requestor->photo) {
-            $parts[] = $this->part('Photography / Video Request', $requestor->photo->status, self::PHOTO_STATUSES);
+            $parts[] = $this->part('Photography / Video Request', $requestor->photo->status, RequestStatus::PHOTO);
         }
 
         return $parts;

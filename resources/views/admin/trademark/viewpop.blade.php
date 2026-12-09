@@ -139,6 +139,7 @@
                             </div>
                         </dl>
                     </section>
+                    @include('admin.partials.request-history', ['requestId' => $trade->request_id])
                 </div>
 
                 <div class="modal-footer">

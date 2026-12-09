@@ -230,6 +230,7 @@
                                 }
                             });
                         </script>  
+                        @include('admin.partials.request-history', ['requestId' => $req->request_id])
                     </div>
                     
                     <div class="modal-footer">

@@ -34,7 +34,7 @@ class CreateAdminUser extends Command
             'employee_id' => ['required', 'string', 'unique:users,employee_id'],
             'fullname'    => ['required', 'string', 'unique:users,fullname'],
             'email'       => ['required', 'email', 'unique:users,email'],
-            'password'    => ['required', 'string', Password::min(8)->mixedCase()->numbers()->symbols()],
+            'password'    => ['required', 'string', Password::defaults()],
         ]);
 
         if ($validator->fails()) {
@@ -46,7 +46,7 @@ class CreateAdminUser extends Command
         }
 
         // The User model hashes the password automatically (see casts() in User.php)
-        User::create([
+        $admin = User::create([
             'employee_id' => $data['employee_id'],
             'fullname'    => $data['fullname'],
             'email'       => $data['email'],
@@ -54,6 +54,9 @@ class CreateAdminUser extends Command
             'user_type'   => 'admin',
             'verified'    => 0,
         ]);
+
+        // Made from the terminal by whoever runs the server, so no email check needed
+        $admin->markEmailAsVerified();
 
         $this->info("Admin created. You can now log in with {$data['email']}.");
 

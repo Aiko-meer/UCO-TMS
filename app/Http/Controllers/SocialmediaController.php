@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreSocmedRequest;
+use App\Support\SecureFile;
 use Illuminate\Http\Request;
 use App\Models\Requestor;
 use App\Models\Departments;
@@ -84,33 +86,11 @@ class SocialmediaController extends Controller
         ));
     }
 
-   public function store(Request $request)
+   public function store(StoreSocmedRequest $request)
     {
     
         // 1. Validate all form inputs matching your models
-        $validatedData = $request->validate([
-            'email' => 'required|email',
-            'f_name' => 'required|string',
-            'l_name' => 'required|string',
-            'middle' => 'nullable|string',
-            'department' => 'required|string',
-            'purpose' => 'required|string',
-            'date_needed' => 'required|string',
-            'category' => 'required|string',
-            'category_layout' => 'nullable|string',
-            'reference.*' => 'nullable|file|mimes:pdf,docx,jpg,png|max:10240',
-            'specification' => 'required|string',
-            'content_information' => 'nullable|string',
-            'section' => 'nullable|string',
-            'approve' => 'nullable|string',
-            'produce' => 'nullable|string',
-            'published' => 'nullable|string',
-            'status' => 'nullable|string',
-            'content_attachement' => 'nullable|url',
-            'album_photo.*' => 'nullable|file|mimes:pdf,docx,jpeg,jpg,png|max:20480',
-            'needs_layout' => 'nullable|string',
-
-        ]);
+        $validatedData = $request->validated();
 
         // The reference number is generated outside the transaction so the
         // exact value that is written to the database can be returned to the
@@ -127,22 +107,9 @@ class SocialmediaController extends Controller
             if ($request->hasFile('album_photo')) {
                 $files = $request->file('album_photo');
                 $files = is_array($files) ? $files : [$files];
-                $destinationPath = public_path('uploads/albums');
-
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0755, true);
-                }
-
                 $albumPaths = [];
                 foreach ($files as $file) {
-                    $originalName = $file->getClientOriginalName();
-
-                    if (file_exists($destinationPath . '/' . $originalName)) {
-                        $originalName = time() . '_' . $originalName;
-                    }
-
-                    $file->move($destinationPath, $originalName);
-                    $albumPaths[] = 'uploads/albums/' . $originalName;
+                    $albumPaths[] = SecureFile::store($file, 'albums');
                 }
 
                 $validatedData['album_photo'] = json_encode($albumPaths);
@@ -153,22 +120,8 @@ class SocialmediaController extends Controller
             // 2. Handle reference files upload
             if ($request->hasFile('reference')) {
                 $referencePaths = [];
-                $destinationPath = public_path('uploads/reference');
-
-                if (!file_exists($destinationPath)) {
-                    mkdir($destinationPath, 0755, true);
-                }
-
                 foreach ($request->file('reference') as $file) {
-                    $originalName = $file->getClientOriginalName();
-                    $fileName = $originalName;
-                    
-                    if (file_exists($destinationPath . '/' . $fileName)) {
-                        $fileName = time() . '_' . $originalName;
-                    }
-                    
-                    $file->move($destinationPath, $fileName);
-                    $referencePaths[] = 'uploads/reference/' . $fileName;
+                    $referencePaths[] = SecureFile::store($file, 'reference');
                 }
                 
                 $validatedData['reference'] = json_encode($referencePaths);
@@ -288,6 +241,7 @@ class SocialmediaController extends Controller
 
    public function destroy($request_id)
     {
+        \Illuminate\Support\Facades\Gate::authorize('supervise', \App\Models\Socmed_request_information::class);
         try {
             DB::transaction(function () use ($request_id) {
                 
@@ -310,6 +264,7 @@ class SocialmediaController extends Controller
                 }
 
                 // 4. Delete related records across all tables linked by request_id
+                \App\Models\RequestLog::record('socmed', $request_id, 'deleted');
                 Socmed_request_information::where('request_id', $request_id)->delete();
                 Publishing_request_informaitons::where('request_id', $request_id)->delete();
                 

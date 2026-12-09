@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Departments;
+
+use App\Http\Requests\StoreProductionRequest;use App\Models\Departments;
 use App\Models\User;
 use App\Models\Requestor;
 use App\Models\Publishing_request_informaitons;
@@ -107,30 +108,10 @@ class ProductionservicesController extends Controller
             ));
     }
 
-    public function store(Request $request)
+    public function store(StoreProductionRequest $request)
     {
         // 1. Validate all form inputs matching your models
-        $validatedData = $request->validate([
-            'f_name' => 'required|string',
-            'l_name' => 'required|string',
-            'middle' => 'nullable|string',
-            'department' => 'required|string',
-            'email' => 'required|email',
-            'date_needed' => 'required|string',
-            'section' => 'required|string',
-            'category' => 'required|string',
-            'other_category' => 'nullable|string',
-            'purpose' => 'required|string',
-            'content_info' => 'nullable|string',
-            'content_attachment' => 'url|nullable',
-            'approve' => 'required|string',
-            'category_sod' => 'nullable|string',
-            'date_needed_socmed' => 'nullable|string',
-            'size' => 'required|string',
-            'quantity' => 'nullable|integer|min:1',
-            'type_material' => 'nullable|string'
-
-        ]);
+        $validatedData = $request->validated();
 
         // The reference number is generated outside the transaction so the
         // exact value that is written to the database can be returned to the
@@ -203,6 +184,7 @@ class ProductionservicesController extends Controller
            DB::transaction(function () use ($request_id, $request) {
             // This will fail with a 404 if the main request doesn't exist (which is usually desired)
             $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+            $this->authorizeTaskUpdate($request, $req);
 
             // Updates the social media record if it exists; safely does nothing if it doesn't
             Publishing_request_informaitons::where('request_id', $request_id)->update([
@@ -232,6 +214,7 @@ class ProductionservicesController extends Controller
        abort_if(empty($employeeId), 403, 'Your account has no employee ID.');
 
        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+       \Illuminate\Support\Facades\Gate::authorize('take', $req);
 
        $req->update([
            'status'  => 2, // In Progress
@@ -250,6 +233,7 @@ class ProductionservicesController extends Controller
        ]);
 
        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+       \Illuminate\Support\Facades\Gate::authorize('supervise', $req);
 
        $req->update([
            'status'  => 2, // In Progress
@@ -263,9 +247,11 @@ class ProductionservicesController extends Controller
 
    public function destroy($requestId)
     {
+        \Illuminate\Support\Facades\Gate::authorize('supervise', \App\Models\Publishing_request_informaitons::class);
         try {
             DB::transaction(function () use ($requestId) {
                 // Delete the child first, then the parent
+                \App\Models\RequestLog::record('production', $requestId, 'deleted');
                 Publishing_request_informaitons::where('request_id', $requestId)->delete();
                 Requestor::where('request_id', $requestId)->delete();
             });

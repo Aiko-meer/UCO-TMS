@@ -97,6 +97,11 @@
               href="{{ asset('assets/css/forest-admin.css') }}"
               rel="stylesheet">
 
+        <!-- Phone / tablet polish for the dashboards -->
+        <link type="text/css"
+              href="{{ asset('assets/css/dashboard-mobile.css') }}"
+              rel="stylesheet">
+
      @livewireStyles
   <script src="https://cdn.jsdelivr.net/npm/pusher-js@8.4.0/dist/web/pusher.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/laravel-echo@1.16.1/dist/echo.iife.js"></script>

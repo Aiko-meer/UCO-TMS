@@ -42,6 +42,9 @@
         <!-- Table pagination (10 rows per page) -->
         <script src="{{ asset('assets/js/table-pagination.js') }}"></script>
 
+        <!-- Status filter under the search box (needs the pagination script above) -->
+        <script src="{{ asset('assets/js/request-filters.js') }}"></script>
+
       
 
          <!-- Flatpickr -->
