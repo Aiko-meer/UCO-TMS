@@ -8,8 +8,11 @@ RUN npm run build
 
 # Part 2: the PHP server
 FROM php:8.3-apache
-RUN apt-get update && apt-get install -y libpq-dev libzip-dev unzip git \
-    && docker-php-ext-install pdo pdo_pgsql pdo_mysql zip \
+RUN apt-get update && apt-get install -y \
+        libpq-dev libzip-dev unzip git \
+        libpng-dev libjpeg-dev libfreetype6-dev libicu-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo pdo_pgsql pdo_mysql zip gd bcmath exif intl \
     && a2enmod rewrite
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
