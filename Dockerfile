@@ -10,6 +10,8 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     DEBIAN_FRONTEND=noninteractive
 
 # Libraries for pdo_mysql, mbstring, gd (PhpSpreadsheet), intl and zip.
+# pcntl is required by Laravel Reverb: its server subscribes to the
+# SIGINT/SIGTERM/SIGTSTP constants, which only exist when pcntl is built.
 # dom, simplexml, xml, xmlreader, xmlwriter and curl are already built into
 # the official PHP image; rebuilding xmlreader there breaks because it needs
 # ext/dom headers from the full source tree.
@@ -18,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libicu-dev libonig-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j2 \
-        pdo_mysql bcmath gd intl mbstring zip opcache \
+        pdo_mysql bcmath gd intl mbstring zip opcache pcntl \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
