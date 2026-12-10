@@ -53,14 +53,16 @@ class UzprController extends Controller
             ])
             ->get();
 
-        $year = request('year', date('Y'));
-        $month = request('month', date('m'));
+        // Finished requests: approved (1) or sent for client approval (4).
+        // Month/year are optional because the archive table filters client-side.
+        $year = request('year');
+        $month = request('month');
 
         $archived = $base()
             ->whereHas('publishing', function ($query) use ($year, $month) {
-                $query->where('status', 2)
-                    ->whereYear('created_at', $year)
-                    ->whereMonth('created_at', $month);
+                $query->whereIn('status', [1, 4])
+                    ->when($year, fn ($q) => $q->whereYear('created_at', $year))
+                    ->when($month, fn ($q) => $q->whereMonth('created_at', $month));
             })
             ->get();
 
@@ -210,5 +212,60 @@ class UzprController extends Controller
         SafeBroadcast::dispatch(SocmedRequestUpdated::class);
 
         return redirect()->back()->with('success', 'Request assigned successfully!');
+    }
+
+    /**
+     * Team member sent the finished output to the requester: "For Approval".
+     */
+    public function markAsSent(Request $request, $request_id)
+    {
+        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+
+        // Supervisors, or the team member the task is assigned to.
+        \Illuminate\Support\Facades\Gate::authorize('work', $req);
+
+        $req->status = 4; // For Approval
+        $req->save();
+
+        SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Status updated successfully',
+        ]);
+    }
+
+    /**
+     * The requester approved the output: "Done".
+     */
+    public function markasDone(Request $request, $request_id)
+    {
+        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('work', $req);
+
+        $req->status = 1; // Done / Approved
+        $req->date_approved = now();
+        $req->save();
+
+        SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+
+        return redirect()->back()->with('success', 'Request marked as done!');
+    }
+
+    /**
+     * Supervisors only: reject the request.
+     */
+    public function markAsDenied(Request $request, $request_id)
+    {
+        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('supervise', $req);
+
+        $req->status = 3; // Denied
+        $req->date_approved = null;
+        $req->save();
+
+        SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+
+        return response()->json(['success' => true]);
     }
 }

@@ -12,11 +12,12 @@
             </div>
         </div>
          <!--New Task Model-->
-                        @include ('admin.creatives.production.newtaskmodal')
+                        @include ('admin.Creatives.production.newtaskmodal')
          <!--pop-up for active  -->
-                      @include ('admin.creatives.production.viewpop')
-                      @include ('admin.creatives.production.approval')
-                      @include ('admin.creatives.production.useroverview')
+                      @include ('admin.Creatives.production.viewpop')
+                      @include ('admin.Creatives.production.approval')
+                      @include ('admin.Creatives.production.deny')
+                      @include ('admin.Creatives.production.useroverview')
 
 
                         
@@ -85,11 +86,11 @@
                     <div class="page-section">
 
                     <!--overview-->
-                    @include ('admin.creatives.production.overview')
+                    @include ('admin.Creatives.production.overview')
                     <!--endoverview-->
 
                     <!--overview-->
-                    @include ('admin.creatives.production.table.team')
+                    @include ('admin.Creatives.production.table.team')
                     <!--endoverview-->
 
                         <div class="page-separator">
@@ -175,7 +176,7 @@
                                 role="tabpanel">
 
                                 <div class="table-responsive">
-                                    @include ('admin.creatives.production.table.active')
+                                    @include ('admin.Creatives.production.table.active')
                                 </div>
                             </div>
                             {{-- ARCHIVED PROJECTS --}}
@@ -184,7 +185,7 @@
                                 role="tabpanel">
 
                                 <div class="table-responsive">
-                                @include ('admin.creatives.production.table.archive')
+                                @include ('admin.Creatives.production.table.archive')
                                 </div>
 
                             </div>
@@ -194,7 +195,7 @@
                                 role="tabpanel">
 
                                 <div class="table-responsive">
-                                    @include ('admin.creatives.production.table.month')
+                                    @include ('admin.Creatives.production.table.month')
                                 </div>
 
                             </div>
@@ -204,7 +205,7 @@
                                 role="tabpanel">
 
                                 <div class="table-responsive">
-                                    @include ('admin.creatives.production.table.list')
+                                    @include ('admin.Creatives.production.table.list')
                                 </div>
 
                             </div>

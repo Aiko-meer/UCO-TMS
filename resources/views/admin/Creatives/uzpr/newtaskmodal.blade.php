@@ -176,7 +176,7 @@
                     <div class="col-md-6">
                     <div class="form-group">
                         <label for="date_needed" class="font-weight-semibold">
-                            Date Needed
+                            Date Event
                             <span class="text-danger">*</span>
                         </label>
 

@@ -84,7 +84,7 @@ UCO Team</textarea>
         const templateParams = {
             to_email: studentEmail,
             to_name: studentName,
-            to_title: 'Update on Your Softcopy Picture Request',
+            to_title: 'Your Request Has Been Denied',
             denial_reason: reasonText
         };
 

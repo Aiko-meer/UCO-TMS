@@ -7,6 +7,7 @@
         1 => ['Approved', 'success'],
         2 => ['In progress', 'info'],
         3 => ['Rejected', 'danger'],
+        4 => ['For Approval', 'warning'],
     ];
 @endphp
 
@@ -155,12 +156,14 @@
                                             @elseif($req->information->status == 1) Approve
                                             @elseif($req->information->status == 2) in progress
                                             @elseif($req->information->status == 3) Rejected
+                                            @elseif($req->information->status == 4) For Approval
                                             @else {{ $req->information->status }}
                                             @endif
                                         </option>
                                         <option value="1">Approve</option>
                                         <option value="2">in progress</option>
                                         <option value="0">Pending</option>
+                                        <option value="4">For Approval</option>
                                         <option value="3">Rejected</option>
                                     </select>
                                 </div>

@@ -185,6 +185,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/productionservices/dashboard/taketask/{request_id}', [ProductionservicesController::class, 'taketask'])->name('production.taketask');
         Route::put('/productionservices/dashboard/assigntask/{request_id}', [ProductionservicesController::class, 'assignTask'])
             ->middleware('role:creative_admin')->name('production.assignTask');
+        Route::post('/productionservices/dashboard/mark-sent/{request_id}', [ProductionservicesController::class, 'markAsSent']);
+        Route::put('/productionservices/dashboard/mark-done/{request_id}', [ProductionservicesController::class, 'markasDone'])->name('production.done');
+        Route::post('/admin/productionservices/mark-denied/{request_id}', [ProductionservicesController::class, 'markAsDenied'])->name('production.denied') ;
         Route::delete('/productionservices/dashboard/delete/{request_id}', [ProductionservicesController::class, 'destroy'])->name('production.destroy');
 
         // publishing
@@ -197,6 +200,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/uzpost/dashboard/taketask/{request_id}', [UzpostController::class, 'taketask'])->name('uzpost.taketask');
         Route::put('/uzpost/dashboard/assigntask/{request_id}', [UzpostController::class, 'assignTask'])
             ->middleware('role:creative_admin')->name('uzpost.assignTask');
+        Route::post('/uzpost/dashboard/mark-sent/{request_id}', [UzpostController::class, 'markAsSent'])
+            ->name('uzpost.sent');
+        Route::put('/uzpost/dashboard/mark-done/{request_id}', [UzpostController::class, 'markasDone'])
+            ->name('uzpost.done');
+        Route::post('/admin/uzpost/mark-denied/{request_id}', [UzpostController::class, 'markAsDenied'])
+            ->name('uzpost.denied');
 
         // uzpr
         Route::get('/uzpr/dashboard', [UzprController::class, 'dashboard'])->name('uzpr.home');
@@ -205,6 +214,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('/uzpr/dashboard/taketask/{request_id}', [UzprController::class, 'taketask'])->name('uzpr.taketask');
         Route::put('/uzpr/dashboard/assigntask/{request_id}', [UzprController::class, 'assignTask'])
             ->middleware('role:creative_admin')->name('uzpr.assignTask');
+        Route::post('/uzpr/dashboard/mark-sent/{request_id}', [UzprController::class, 'markAsSent'])
+            ->name('uzpr.sent');
+        Route::put('/uzpr/dashboard/mark-done/{request_id}', [UzprController::class, 'markasDone'])
+            ->name('uzpr.done');
+        Route::post('/admin/uzpr/mark-denied/{request_id}', [UzprController::class, 'markAsDenied'])
+            ->name('uzpr.denied');
     });
 
     // ----- Yearbook team: soft copy requests -----

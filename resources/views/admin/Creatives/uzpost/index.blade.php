@@ -2,9 +2,11 @@
 
     <body class="layout-app layout-sticky-subnav ">
  <!--New Task Model-->
-                        @include ('admin.creatives.uzpost.newtaskmodal')
-                        @include ('admin.creatives.uzpost.viewpop')
-                        @include ('admin.creatives.uzpost.useroverview')
+                        @include ('admin.Creatives.uzpost.newtaskmodal')
+                        @include ('admin.Creatives.uzpost.viewpop')
+                        @include ('admin.Creatives.uzpost.useroverview')
+                        @include ('admin.Creatives.uzpost.approval')
+                        @include ('admin.Creatives.uzpost.deny')
         <div class="preloader">
             <div class="sk-chase">
                 <div class="sk-chase-dot"></div>

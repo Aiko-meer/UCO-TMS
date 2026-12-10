@@ -47,7 +47,7 @@
                                                class="sort"
                                                data-sort="js-lists-values-date">Due</a>
                                         </th>
-                                        <th style="width: 24px;"></th>
+                                        <th class="text-right" style="width: 90px;">Action</th>
                                     </tr>
                                 </thead>
                                 <tbody class="list"
@@ -110,6 +110,10 @@
                                                 <small class="js-lists-values-status text-50 mb-4pt">in Progress</small>
                                                 <span class="indicator-line rounded bg-info"></span>
                                                 @endif 
+                                                @if ($req->information->status == 4)
+                                                <small class="js-lists-values-status text-50 mb-4pt">For Approval</small>
+                                                <span class="indicator-line rounded bg-warning"></span>
+                                                @endif
                                                 @if ($req->information->status == 3)
                                                 <small class="js-lists-values-status text-50 mb-4pt">Done</small>
                                                 <span class="indicator-line rounded bg-danger"></span>
@@ -128,9 +132,14 @@
                                             </div>
                                         </td>
                                         <td class="text-right">
-                                            <button type="button" class="btn btn-link text-50 p-0" onclick="$('#viewModal-{{ $req->request_id }}').modal('show');">
-                                                <i class="material-icons">more_vert</i>
-                                            </button>
+                                            <div class="dropdown">
+                                                <button type="button" class="btn btn-link text-50 p-0 dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    <i class="material-icons">more_vert</i>
+                                                </button>
+                                                <div class="dropdown-menu dropdown-menu-right">
+                                                    @include('admin.Creatives.uzpr.table._row-actions')
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
                                     

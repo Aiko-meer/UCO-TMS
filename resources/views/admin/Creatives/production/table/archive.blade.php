@@ -186,24 +186,7 @@
                         <i class="material-icons">more_vert</i>
                     </button>
                     <div class="dropdown-menu dropdown-menu-right">
-                        <button type="button" class="dropdown-item" onclick="$('#viewModal-{{ $req->request_id }}').modal('show');">
-                            <i class="material-icons font-size-16pt text-accent mr-2">visibility</i> View Details
-                        </button>
-                        <button type="button" class="dropdown-item" data-toggle="modal" data-target="#sendModal-{{ $req->request_id }}">
-                            <i class="material-icons text-muted mr-2" style="font-size: 16px;">send</i> Send Approval
-                        </button>
-                        @if($req->information?->status != 3)
-                        <button type="button" class="dropdown-item text-danger" data-toggle="modal" data-target="#denyModal-{{ $req->request_id }}">
-                            <i class="material-icons text-danger mr-2" style="font-size: 16px;">cancel</i> Deny Request
-                        </button>
-                        @endif
-                        <form action="{{ route('production.destroy', $req->request_id) }}" method="POST" class="m-0 delete-form">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="button" class="dropdown-item text-danger" onclick="openDeleteModal('{{ route('production.destroy', $req->request_id) }}')">
-                                                            <i class="material-icons text-danger mr-2" style="font-size: 16px;">delete</i> Delete
-                                                        </button>
-                                                    </form>
+                        @include('admin.creatives.production.table._row-actions')
                     </div>
                 </div>
             </td>

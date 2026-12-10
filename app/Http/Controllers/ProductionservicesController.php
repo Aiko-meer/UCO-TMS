@@ -263,5 +263,47 @@ class ProductionservicesController extends Controller
             return redirect()->back()->with('error', 'Failed to delete: ' . $e->getMessage());
         }
     }
+
+     public function markAsDenied(Request $request, $request_id)
+    {
+        $softCopy = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('supervise', $softCopy);
+        $softCopy->status = 3; // 2 = Rejected / Denied
+        $softCopy->date_approved = null;
+        $softCopy->save();
+
+        SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+        return response()->json(['success' => true]);
+    }
+
+     public function markasDone(Request $request, $request_id)
+    {
+        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        \Illuminate\Support\Facades\Gate::authorize('work', $req);
+
+        // Update your status or database fields here
+        $req->status = 1; // Done
+        $req->save();
+
+        SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+        return redirect()->back()->with('success', 'Request updated successfully!');
+    }
+
+     public function markAsSent(Request $request, $request_id)
+    {
+        $req = Publishing_request_informaitons::where('request_id', $request_id)->firstOrFail();
+        // Supervisors, or the team member the task is assigned to.
+        \Illuminate\Support\Facades\Gate::authorize('work', $req);
+
+        // Update your status or database fields here
+        $req->status = 4; // Approved / Sent
+        $req->save();
+
+        SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+        return response()->json([
+            'success' => true,
+            'message' => 'Status updated successfully'
+        ]);
+    }
 }
 

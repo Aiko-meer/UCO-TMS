@@ -32,7 +32,15 @@ class EmailVerificationController extends Controller
             return redirect()->route('admin.home');
         }
 
-        $request->user()->sendEmailVerificationNotification();
+        try {
+            $request->user()->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            // A broken mail setup (missing API key, unverified sending domain)
+            // must show a message here instead of a 500 page.
+            report($e);
+
+            return back()->with('error', 'The verification email could not be sent right now. Please contact the administrator.');
+        }
 
         return back()->with('status', 'verification-link-sent');
     }

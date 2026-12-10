@@ -100,7 +100,7 @@ UCO Team</textarea>
             console.log('EmailJS SUCCESS!', response.status, response.text);
             
             // Call Laravel backend via fetch to update the status in the database
-            fetch(`/layoutservices/dashboard/mark-sent/${requestId}`, {
+            fetch(`/productionservices/dashboard/mark-sent/${requestId}`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

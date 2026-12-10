@@ -1,9 +1,11 @@
 @include ('admin.assets.headers')
 
     <body class="layout-app layout-sticky-subnav ">
-        @include ('admin.creatives.uzpr.newtaskmodal')
-        @include ('admin.creatives.uzpr.viewpop')
-        @include ('admin.creatives.uzpr.useroverview')
+        @include ('admin.Creatives.uzpr.newtaskmodal')
+        @include ('admin.Creatives.uzpr.viewpop')
+        @include ('admin.Creatives.uzpr.useroverview')
+        @include ('admin.Creatives.uzpr.approval')
+        @include ('admin.Creatives.uzpr.deny')
         <div class="preloader">
             <div class="sk-chase">
                 <div class="sk-chase-dot"></div>

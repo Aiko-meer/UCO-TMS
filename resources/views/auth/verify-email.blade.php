@@ -15,6 +15,7 @@
         h1 { margin: 0 0 8px; font-size: 22px; }
         p { color: var(--muted); line-height: 1.55; margin: 0 0 16px; }
         .ok { background: #e6f6cf; color: #25401a; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+        .err { background: #fde2e1; color: #5b1a17; padding: 10px 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
         .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
         button { font: inherit; font-weight: 600; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
         .primary { background: var(--lime); color: var(--forest); }
@@ -29,6 +30,10 @@
 
         @if (session('status') === 'verification-link-sent')
             <div class="ok">A new verification link has been sent.</div>
+        @endif
+
+        @if (session('error'))
+            <div class="err">{{ session('error') }}</div>
         @endif
 
         <div class="row">
