@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\View\Composers\NotificationComposer;
-use App\Models\LoginAudit;
 use App\Models\Soft_copy_requests;
 use App\Models\TrademarkRequest;
 use App\Observers\RequestLogObserver;
@@ -12,8 +11,6 @@ use App\Models\Publishing_request_informaitons;
 use App\Models\Socmed_request_information;
 use App\Policies\RequestTaskPolicy;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Auth\Events\Verified;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Support\ServiceProvider;
@@ -51,8 +48,5 @@ class AppServiceProvider extends ServiceProvider
 
         // One password rule for the whole app (use Password::defaults() in validation).
         Password::defaults(fn () => Password::min(8)->mixedCase()->numbers()->symbols());
-
-        // Record in the audit log when someone confirms their email.
-        Event::listen(Verified::class, fn (Verified $event) => LoginAudit::record('email_verified', $event->user, $event->user->email));
     }
 }

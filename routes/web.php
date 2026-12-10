@@ -4,7 +4,6 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\CreativeArchiveExportController;
 use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\EmailVerificationController;
 use App\Http\Controllers\LayoutservicesController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\NotificationController;
@@ -12,6 +11,7 @@ use App\Http\Controllers\PhotoArchiveExportController;
 use App\Http\Controllers\PhotographyController;
 use App\Http\Controllers\ProductionservicesController;
 use App\Http\Controllers\PublishingserviceController;
+use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RequestHistoryController;
 use App\Http\Controllers\RequestTrackingController;
@@ -57,7 +57,7 @@ Route::post('/track/recover', [RequestTrackingController::class, 'recover'])
     ->middleware('throttle:5,1')
     ->name('track.recover');
 
-// Login: only for people who are NOT logged in yet
+// Login and self-registration: only for people who are NOT logged in yet
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'index'])->name('login');
 
@@ -65,6 +65,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'authenticate'])
         ->middleware('throttle:10,1')
         ->name('login.store');
+
+    // Public sign-up. The account stays inactive until an admin activates it.
+    Route::get('/register', [RegisterController::class, 'show'])->name('register');
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('register.store');
 });
 
 // Keep the old URL working
@@ -78,19 +84,11 @@ Route::redirect('/admin-login', '/login');
 | types (admin and superadmin can always open everything).
 */
 
-// Logged in, but the email does not have to be verified yet
-Route::middleware('auth')->group(function () {
+// Logged in and activated by an admin. Inactive accounts are signed out by
+// the "active" middleware and sent back to the login screen.
+Route::middleware(['auth', 'active'])->group(function () {
+
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-
-    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
-    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
-    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
-        ->middleware('throttle:6,1')->name('verification.send');
-});
-
-// Logged in AND email verified: everything else lives here
-Route::middleware(['auth', 'verified'])->group(function () {
 
     // ----- Any logged-in user -----
     // Request history (role -> forms is checked inside the controller)
@@ -242,6 +240,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.table');
         Route::post('/user/dashboard/store', [UserController::class, 'store'])->name('user.store');
         Route::put('/user/dashboard/update/{id}', [UserController::class, 'update'])->name('user.update');
+        Route::put('/user/dashboard/activate/{id}', [UserController::class, 'activate'])->name('user.activate');
         Route::delete('/user/dashboard/destroy/{id}', [UserController::class, 'destroy'])->name('user.destroy');
         Route::put('/users/dashboard/user-type/{user}', [UserController::class, 'updateUserType'])->name('users.updateType');
 

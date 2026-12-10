@@ -6,7 +6,6 @@ use App\Models\LoginAudit;
 use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 use Tests\TestCase;
@@ -99,45 +98,82 @@ class LoginSecurityTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_unverified_user_cannot_enter(): void
+    public function test_pending_user_cannot_sign_in_or_open_protected_pages(): void
     {
         $user = $this->makeUser(verified: false);
 
-        // Correct password logs in but lands on the verify page
-        $this->attempt(self::PASSWORD)->assertRedirect(route('verification.notice'));
+        // Correct password, but the account is not activated yet.
+        $this->attempt(self::PASSWORD)
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
 
-        // ...and every real page bounces to it
+        // A stale session is signed out by the "active" middleware too.
         $this->actingAs($user)->get('/admin/dashboard')
-            ->assertRedirect(route('verification.notice'));
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
-    public function test_verification_link_verifies_the_user(): void
+    public function test_public_signup_creates_an_inactive_viewer_account(): void
     {
-        $user = $this->makeUser(verified: false);
+        $this->post('/register', [
+            'emp_id'   => 'UZ-9001',
+            'name'     => 'New Person',
+            'email'    => 'new.person@uz.edu.ph',
+            'password' => self::PASSWORD,
+            'password_confirmation' => self::PASSWORD,
+        ])->assertRedirect(route('login'))
+            ->assertSessionHas('status');
 
-        $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
-            'id'   => $user->id,
-            'hash' => sha1($user->getEmailForVerification()),
+        $this->assertDatabaseHas('users', [
+            'email'     => 'new.person@uz.edu.ph',
+            'user_type' => 'user',
+            'verified'  => 0,
         ]);
-
-        $this->actingAs($user)->get($url)->assertRedirect(route('admin.home'));
-
-        $user = $user->fresh();
-        $this->assertTrue($user->hasVerifiedEmail());
-        $this->assertSame(1, (int) $user->verified);
     }
 
-    public function test_verification_link_with_wrong_hash_is_rejected(): void
+    public function test_signup_rejects_non_university_email(): void
     {
-        $user = $this->makeUser(verified: false);
+        $this->post('/register', [
+            'emp_id'   => 'UZ-9002',
+            'name'     => 'Outsider',
+            'email'    => 'someone@gmail.com',
+            'password' => self::PASSWORD,
+            'password_confirmation' => self::PASSWORD,
+        ])->assertSessionHasErrors('email');
 
-        $url = URL::temporarySignedRoute('verification.verify', now()->addHour(), [
-            'id'   => $user->id,
-            'hash' => sha1('someone-else@example.com'),
+        $this->assertDatabaseMissing('users', ['email' => 'someone@gmail.com']);
+    }
+
+    public function test_register_page_opens_the_signup_panel(): void
+    {
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('Create your account')
+            ->assertSee('Admin approval required');
+    }
+
+    public function test_admin_activates_a_pending_account(): void
+    {
+        $pending = $this->makeUser(verified: false);
+
+        $admin = User::create([
+            'employee_id' => 'A-001',
+            'fullname'    => 'Admin Person',
+            'email'       => 'admin@example.com',
+            'password'    => self::PASSWORD,
+            'user_type'   => 'admin',
+            'verified'    => 0,
         ]);
+        $admin->markEmailAsVerified();
 
-        $this->actingAs($user)->get($url)->assertForbidden();
-        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+        $this->actingAs($admin)
+            ->from('/user/dashboard')
+            ->put(route('user.activate', $pending->id))
+            ->assertRedirect('/user/dashboard');
+
+        $pending->refresh();
+        $this->assertTrue($pending->isActive());
+        $this->assertNotNull($pending->email_verified_at);
     }
 
     public function test_login_events_are_written_to_the_audit_log(): void

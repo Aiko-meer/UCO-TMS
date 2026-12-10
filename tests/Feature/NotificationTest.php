@@ -34,6 +34,7 @@ class NotificationTest extends TestCase
             $table->string('password');
             $table->string('user_type')->default('admin');
             $table->string('employee_id')->nullable();
+            $table->integer('verified')->default(1);
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
@@ -97,6 +98,7 @@ class NotificationTest extends TestCase
             'password' => bcrypt('secret'),
             'user_type' => $type,
             'employee_id' => 'EMP-'.substr(md5($email), 0, 6),
+            'verified' => 1,
         ]);
 
         // Routes sit behind the "verified" middleware (Phase 2).

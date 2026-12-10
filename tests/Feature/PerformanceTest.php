@@ -31,6 +31,7 @@ class PerformanceTest extends TestCase
             $table->string('email')->unique();
             $table->string('password');
             $table->string('user_type')->default('admin');
+            $table->integer('verified')->default(1);
             $table->timestamp('email_verified_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
@@ -126,6 +127,7 @@ class PerformanceTest extends TestCase
             'password'    => bcrypt('secret'),
             'user_type'   => 'admin',
             'employee_id' => 'EMP-FEED',
+            'verified'    => 1,
         ]);
         $user->forceFill(['email_verified_at' => now()])->save();
 
@@ -154,6 +156,7 @@ class PerformanceTest extends TestCase
             'password'    => bcrypt('secret'),
             'user_type'   => 'admin',
             'employee_id' => 'EMP-FEED2',
+            'verified'    => 1,
         ]);
         $user->forceFill(['email_verified_at' => now()])->save();
 

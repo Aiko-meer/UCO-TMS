@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#0B1F16">
-    <title>Sign in | UCO-TMS</title>
+    <title>{{ $mode === 'register' ? 'Create account' : 'Sign in' }} | UCO-TMS</title>
 
     <link rel="icon" type="image/png" href="/assets/images/uz-logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1149,6 +1149,143 @@
                 display: none
             }
         }
+        /* --- Sign in / Create account switch --------------------------------- */
+        .auth-switch {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            margin-bottom: 30px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: rgba(21, 44, 31, .05)
+        }
+
+        .auth-glider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            border-radius: 999px;
+            background: var(--forest-800);
+            box-shadow: 0 6px 18px rgba(21, 44, 31, .22);
+            transition: transform .5s cubic-bezier(.22, 1, .36, 1)
+        }
+
+        .auth-switch[data-mode="register"] .auth-glider {
+            transform: translateX(100%)
+        }
+
+        .auth-tab {
+            position: relative;
+            z-index: 1;
+            padding: 10px 12px;
+            border-radius: 999px;
+            color: var(--forest-700);
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: .01em;
+            text-align: center;
+            text-decoration: none;
+            transition: color .35s ease
+        }
+
+        .auth-tab:hover {
+            color: var(--forest-900);
+            text-decoration: none
+        }
+
+        .auth-switch[data-mode="login"] .auth-tab[data-mode="login"],
+        .auth-switch[data-mode="register"] .auth-tab[data-mode="register"] {
+            color: var(--cream-50)
+        }
+
+        .auth-panels {
+            position: relative;
+            transition: height .5s cubic-bezier(.22, 1, .36, 1)
+        }
+
+        .auth-panel {
+            transition: opacity .38s ease, transform .5s cubic-bezier(.22, 1, .36, 1), visibility .38s
+        }
+
+        .auth-panels[data-mode="register"] .auth-panel--login,
+        .auth-panels[data-mode="login"] .auth-panel--register {
+            position: absolute;
+            inset: 0;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .auth-panels[data-mode="register"] .auth-panel--login {
+            transform: translateX(-28px) scale(.985)
+        }
+
+        .auth-panels[data-mode="login"] .auth-panel--register {
+            transform: translateX(28px) scale(.985)
+        }
+
+        .auth-panels[data-mode="login"] .auth-panel--login,
+        .auth-panels[data-mode="register"] .auth-panel--register {
+            position: relative;
+            visibility: visible;
+            opacity: 1;
+            transform: none
+        }
+
+        .auth-field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .field-hint {
+            margin: 7px 0 0;
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.45
+        }
+
+        .auth-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            margin: 2px 0 22px;
+            padding: 12px 13px;
+            border: 1px dashed var(--forest-200);
+            border-radius: 12px;
+            background: rgba(79, 125, 92, .06);
+            color: var(--forest-700);
+            font-size: 12px;
+            line-height: 1.5
+        }
+
+        .auth-note svg {
+            flex: 0 0 auto;
+            margin-top: 1px
+        }
+
+        .auth-note strong {
+            color: var(--forest-900)
+        }
+
+        @media (max-width: 480px) {
+            .auth-field-row {
+                grid-template-columns: 1fr;
+                gap: 0
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-panels,
+            .auth-glider,
+            .auth-panel {
+                transition: none !important
+            }
+        }
     </style>
 </head>
 
@@ -1251,13 +1388,23 @@
                     </span>
                 </a>
 
-                <header class="form-header">
-                    <p class="form-kicker reveal" style="--delay: 80ms">Welcome back</p>
-                    <h1 class="reveal" id="login-heading" style="--delay: 140ms">Sign in to your workspace</h1>
-                    <p class="reveal" style="--delay: 200ms">Enter your credentials to continue to UCO-TMS.</p>
-                </header>
+                <div class="auth-switch reveal" id="auth-switch" data-mode="{{ $mode }}" style="--delay: 80ms" role="tablist" aria-label="Sign in or create an account">
+                    <span class="auth-glider" aria-hidden="true"></span>
+                    <a class="auth-tab" data-mode="login" href="{{ route('login') }}" role="tab"
+                       aria-selected="{{ $mode === 'login' ? 'true' : 'false' }}">Sign in</a>
+                    <a class="auth-tab" data-mode="register" href="{{ route('register') }}" role="tab"
+                       aria-selected="{{ $mode === 'register' ? 'true' : 'false' }}">Create account</a>
+                </div>
 
-                <form class="login-form reveal" style="--delay: 260ms" id="login-form" method="POST" action="{{ route('login.store') }}">
+                <div class="auth-panels" id="auth-panels" data-mode="{{ $mode }}">
+                    <section class="auth-panel auth-panel--login" aria-labelledby="login-heading">
+                        <header class="form-header">
+                            <p class="form-kicker reveal" style="--delay: 120ms">Welcome back</p>
+                            <h1 class="reveal" id="login-heading" style="--delay: 170ms">Sign in to your workspace</h1>
+                            <p class="reveal" style="--delay: 220ms">Enter your credentials to continue to UCO-TMS.</p>
+                        </header>
+
+                        <form class="login-form reveal" style="--delay: 280ms" id="login-form" method="POST" action="{{ route('login.store') }}">
                     @csrf
 
                     @if ($errors->any())
@@ -1278,7 +1425,7 @@
                         <label class="field-label" for="email">Email address</label>
                         <div class="input-wrap">
                             <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                            <input class="form-input" id="email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="name@uz.edu.ph" value="{{ old('email') }}" aria-describedby="@error('email') email-error @enderror" @error('email') aria-invalid="true" @enderror required autofocus>
+                            <input class="form-input" id="email" name="email" type="email" inputmode="email" autocomplete="username" placeholder="name@uz.edu.ph" value="{{ old('email') }}" aria-describedby="@error('email') email-error @enderror" @error('email') aria-invalid="true" @enderror required @if ($mode === 'login') autofocus @endif>
                         </div>
                         @error('email')<p class="field-error" id="email-error">{{ $message }}</p>@enderror
                     </div>
@@ -1312,7 +1459,93 @@
                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                         Secure access &middot; Authorized users only
                     </p>
-                </form>
+                        </form>
+                    </section>
+
+                    <section class="auth-panel auth-panel--register" aria-labelledby="register-heading">
+                        <header class="form-header">
+                            <p class="form-kicker reveal" style="--delay: 120ms">New here?</p>
+                            <h1 class="reveal" id="register-heading" style="--delay: 170ms">Create your account</h1>
+                            <p class="reveal" style="--delay: 220ms">Use your university email. An administrator reviews every request before the account is activated.</p>
+                        </header>
+
+                        <form class="login-form reveal" style="--delay: 280ms" id="register-form" method="POST" action="{{ route('register.store') }}">
+                            @csrf
+
+                            @if ($errors->any())
+                                <div class="alert" role="alert">
+                                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                                    <span>{{ $errors->first() }}</span>
+                                </div>
+                            @endif
+
+                            <div class="auth-field-row">
+                                <div class="field @error('emp_id') has-error @enderror">
+                                    <label class="field-label" for="emp_id">Employee ID</label>
+                                    <div class="input-wrap">
+                                        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h4M7 14h7"/><circle cx="17" cy="10" r="1.3"/></svg>
+                                        <input class="form-input" id="emp_id" name="emp_id" type="text" value="{{ old('emp_id') }}" placeholder="UZ-10234" required @if ($mode === 'register') autofocus @endif>
+                                    </div>
+                                    @error('emp_id')<p class="field-error">{{ $message }}</p>@enderror
+                                </div>
+
+                                <div class="field @error('name') has-error @enderror">
+                                    <label class="field-label" for="name">Full name</label>
+                                    <div class="input-wrap">
+                                        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                                        <input class="form-input" id="name" name="name" type="text" value="{{ old('name') }}" placeholder="Juan Dela Cruz" required>
+                                    </div>
+                                    @error('name')<p class="field-error">{{ $message }}</p>@enderror
+                                </div>
+                            </div>
+
+                            <div class="field @error('email') has-error @enderror">
+                                <label class="field-label" for="register-email">University email</label>
+                                <div class="input-wrap">
+                                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                                    <input class="form-input" id="register-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@uz.edu.ph" value="{{ old('email') }}" required>
+                                </div>
+                                @error('email')<p class="field-error">{{ $message }}</p>@enderror
+                            </div>
+
+                            <div class="field @error('password') has-error @enderror">
+                                <label class="field-label" for="register-password">Password</label>
+                                <div class="input-wrap">
+                                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                                    <input class="form-input" id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Create a password" required>
+                                    <button type="button" class="password-toggle" data-password-toggle="register-password" aria-label="Show password" title="Show password">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    </button>
+                                </div>
+                                <p class="field-hint">At least 8 characters with upper &amp; lowercase letters, a number, and a symbol.</p>
+                                @error('password')<p class="field-error">{{ $message }}</p>@enderror
+                            </div>
+
+                            <div class="field">
+                                <label class="field-label" for="register-password-confirmation">Confirm password</label>
+                                <div class="input-wrap">
+                                    <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                                    <input class="form-input" id="register-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" placeholder="Re-type your password" required>
+                                </div>
+                            </div>
+
+                            <div class="auth-note">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                <span><strong>Admin approval required.</strong> You can sign in as soon as an administrator activates your account.</span>
+                            </div>
+
+                            <button class="submit-button" type="submit">
+                                <span>Create account</span>
+                                <svg class="arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                            </button>
+
+                            <p class="privacy-note">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+                                University staff only &middot; Accounts activate after review
+                            </p>
+                        </form>
+                    </section>
+                </div>
             </div>
 
             <footer class="form-footer">
@@ -1457,6 +1690,93 @@
             }
 
             startLoginExperience();
+        })();
+    </script>
+    <!-- Animated switch between the Sign in and Create account panels. -->
+    <script>
+        (function () {
+            var panels = document.getElementById('auth-panels');
+            var switcher = document.getElementById('auth-switch');
+            if (!panels || !switcher) return;
+
+            function panelFor(mode) {
+                return panels.querySelector('.auth-panel--' + mode);
+            }
+
+            function sizeTo(mode) {
+                var panel = panelFor(mode);
+                if (panel) panels.style.height = panel.offsetHeight + 'px';
+            }
+
+            function setMode(mode, updateUrl) {
+                panels.dataset.mode = mode;
+                switcher.dataset.mode = mode;
+
+                switcher.querySelectorAll('.auth-tab').forEach(function (tab) {
+                    tab.setAttribute('aria-selected', tab.dataset.mode === mode ? 'true' : 'false');
+                });
+
+                sizeTo(mode);
+
+                if (updateUrl && window.history && window.history.pushState) {
+                    window.history.pushState(
+                        { authMode: mode },
+                        '',
+                        mode === 'register' ? '{{ route('register') }}' : '{{ route('login') }}'
+                    );
+                }
+            }
+
+            window.requestAnimationFrame(function () {
+                sizeTo(panels.dataset.mode);
+            });
+
+            window.addEventListener('load', function () {
+                sizeTo(panels.dataset.mode);
+            });
+
+            switcher.querySelectorAll('.auth-tab').forEach(function (tab) {
+                tab.addEventListener('click', function (event) {
+                    var mode = tab.dataset.mode;
+                    if (mode === panels.dataset.mode) return;
+
+                    event.preventDefault();
+                    setMode(mode, true);
+
+                    var target = panelFor(mode);
+                    var first = target && target.querySelector('input:not([type="hidden"])');
+                    if (first) {
+                        window.setTimeout(function () {
+                            first.focus({ preventScroll: true });
+                        }, 180);
+                    }
+                });
+            });
+
+            window.addEventListener('popstate', function () {
+                setMode(window.location.pathname.indexOf('/register') === 0 ? 'register' : 'login', false);
+            });
+
+            var resizeTimer;
+            window.addEventListener('resize', function () {
+                window.clearTimeout(resizeTimer);
+                resizeTimer = window.setTimeout(function () {
+                    sizeTo(panels.dataset.mode);
+                }, 120);
+            });
+
+            document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    var input = document.getElementById(button.getAttribute('data-password-toggle'));
+                    if (!input) return;
+
+                    var show = input.type === 'password';
+                    input.type = show ? 'text' : 'password';
+                    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                    button.setAttribute('title', show ? 'Hide password' : 'Show password');
+                    button.setAttribute('aria-pressed', show ? 'true' : 'false');
+                });
+            });
         })();
     </script>
 </body>

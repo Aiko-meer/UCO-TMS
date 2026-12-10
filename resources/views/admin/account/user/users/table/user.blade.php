@@ -26,9 +26,10 @@
                                                     </th>
                                                     <th>Id</th>
                                                     <th style="width: 37px;">User Type</th>
+                                                    <th style="width: 90px;">Status</th>
                                                     
                                                     
-                                                    <th style="width: 24px;"
+                                                    <th style="width: 160px;"
                                                         class="pl-0">Action</th>
                                                 </tr>
                                             </thead>
@@ -56,7 +57,25 @@
                                                            class="chip chip-outline-secondary">{{$user->user_type}}</p>
 
                                                     </td>
+
+                                                    <td>
+                                                        @if ($user->isActive())
+                                                            <span class="badge badge-success">Active</span>
+                                                        @else
+                                                            <span class="badge badge-warning">Pending</span>
+                                                        @endif
+                                                    </td>
+
                                                      <td class="text-right">
+                                                        @if (! $user->isActive())
+                                                            <form action="{{ route('user.activate', $user->id) }}" method="POST" class="d-inline">
+                                                                @csrf
+                                                                @method('PUT')
+                                                                <button type="submit" class="btn btn-sm btn-success" title="Activate account">
+                                                                    <i class="fas fa-user-check mr-1"></i> Activate
+                                                                </button>
+                                                            </form>
+                                                        @endif
                                                         <button type="button" class="btn btn-sm btn-outline-primary" onclick="$('#viewModal-{{ $user->id }}').modal('show');">
                                                             <i class="fas fa-eye mr-1"></i>
                                                         </button>

@@ -19,7 +19,7 @@ class LoginController extends Controller
 
     public function index()
     {
-        return view('login.index');
+        return view('login.index', ['mode' => 'login']);
     }
 
     public function authenticate(Request $request)
@@ -59,14 +59,22 @@ class LoginController extends Controller
         $request->session()->regenerate();
 
         $user = Auth::user();
-        LoginAudit::record('login_success', $user, $email, $request);
 
-        // Correct password but email not confirmed yet: send them to the
-        // "check your email" page. The 'verified' middleware also blocks
-        // every other page until they confirm.
-        if (! $user->hasVerifiedEmail()) {
-            return redirect()->route('verification.notice');
+        // Correct password, but an administrator has not activated the
+        // account yet: sign them straight back out with a clear reason.
+        if (! $user->isActive()) {
+            LoginAudit::record('login_pending', $user, $email, $request);
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            throw ValidationException::withMessages([
+                'email' => 'Your account is waiting for administrator approval. Try again once it has been activated.',
+            ]);
         }
+
+        LoginAudit::record('login_success', $user, $email, $request);
 
         return redirect()->intended('/admin/dashboard');
     }

@@ -38,6 +38,7 @@ class UserController extends Controller
                     $query->where('specification', 'publication')->where('status', '1');
                 },
             ])
+            ->orderBy('verified', 'asc')
             ->orderBy('id', 'desc')
             ->get();
         return view('admin.account.user.users.index',compact(
@@ -82,20 +83,15 @@ class UserController extends Controller
                     'verified'    => 0,
                 ]);
 
+                // An admin is creating this account in person, so it is
+                // trusted: activate it immediately. Only public sign-ups
+                // wait for approval.
+                $newUser->markEmailAsVerified();
+
                 DB::commit();
 
-                // Email the new person a verification link. If mail is not set up
-                // yet the account is still saved; they can use "Resend" after login.
-                $mailNote = ' A verification email was sent to '.$newUser->email.'.';
-                try {
-                    $newUser->sendEmailVerificationNotification();
-                } catch (\Throwable $e) {
-                    Log::warning('Verification email failed for user '.$newUser->id.': '.$e->getMessage());
-                    $mailNote = ' The verification email could not be sent; they can use "Resend" after logging in.';
-                }
-
                 SafeBroadcast::dispatch(SocmedRequestUpdated::class);
-                return redirect()->back()->with('success', 'User saved successfully!'.$mailNote);
+                return redirect()->back()->with('success', 'User saved successfully!');
 
             } catch (\Exception $e) {
                 DB::rollBack();
@@ -134,6 +130,20 @@ class UserController extends Controller
             // 4. Return back with a success message
             SafeBroadcast::dispatch(SocmedRequestUpdated::class);
             return redirect()->back()->with('success', 'Password updated successfully!');
+        }
+
+        public function activate($id)
+        {
+            $user = User::findOrFail($id);
+
+            if ($user->isActive()) {
+                return redirect()->back()->with('success', $user->fullname.' is already active.');
+            }
+
+            $user->markEmailAsVerified();
+
+            SafeBroadcast::dispatch(SocmedRequestUpdated::class);
+            return redirect()->back()->with('success', $user->fullname.' can now sign in.');
         }
 
         public function destroy($id)

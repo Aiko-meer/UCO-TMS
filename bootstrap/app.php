@@ -16,9 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Trusting them keeps generated URLs HTTPS and secure cookies working.
         $middleware->trustProxies(at: '*');
 
-        // Short name used in routes: ->middleware('role:admin')
+        // Short names used in routes: ->middleware('role:admin'), 'active'
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
+            'active' => \App\Http\Middleware\EnsureAccountIsActive::class,
         ]);
 
         // Where logged-in people are sent if they open the login page again

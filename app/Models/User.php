@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Model;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -53,8 +52,18 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Keep the older `verified` flag (used by the user tables' badges) in
-     * step with Laravel's email_verified_at.
+     * An account can sign in only after an administrator activates it.
+     * Self-registered accounts start with verified = 0.
+     */
+    public function isActive(): bool
+    {
+        return (int) $this->verified === 1;
+    }
+
+    /**
+     * Activate the account (admin approval, or a trusted admin-created user).
+     * Keeps the legacy `verified` flag and email_verified_at in step so old
+     * badges and queries keep working.
      */
     public function markEmailAsVerified(): bool
     {

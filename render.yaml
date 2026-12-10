@@ -84,18 +84,11 @@ services:
         value: "443"
       - key: REVERB_CLIENT_TLS
         value: "true"
-      # Render free instances block outbound SMTP (ports 25/465/587), so mail
-      # goes through Resend's HTTPS API instead. Verify the sending domain in
-      # the Resend dashboard and set MAIL_FROM_ADDRESS to an address on it.
-      # RESEND_API_KEY is a dashboard secret (re_...), never committed.
+      # No outbound email is required: new accounts are activated by an
+      # administrator inside the app. The log driver keeps any framework
+      # mail attempts in the service logs.
       - key: MAIL_MAILER
-        value: resend
-      - key: RESEND_API_KEY
-        sync: false
-      - key: MAIL_FROM_ADDRESS
-        sync: false
-      - key: MAIL_FROM_NAME
-        value: "UCO TMS"
+        value: log
 
   - type: web
     name: uco-tms-reverb
