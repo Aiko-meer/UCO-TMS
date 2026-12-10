@@ -345,7 +345,7 @@
                 <a class="relative hover:text-forest-950 transition after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-gold-500 after:transition-all hover:after:w-full" href="#how">How it works</a>
                 <a class="relative hover:text-forest-950 transition after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-gold-500 after:transition-all hover:after:w-full" href="#track">Track</a>
             </nav>
-            <a href="/login" class="whitespace-nowrap rounded-full border border-forest-300 text-sm font-semibold px-4 sm:px-5 py-2 text-forest-800 transition hover:bg-forest-800 hover:text-cream-50 hover:-translate-y-0.5">Staff login</a>
+            <a href="/login" class="whitespace-nowrap rounded-full border border-forest-300 text-sm font-semibold px-4 sm:px-5 py-2 text-forest-800 transition hover:bg-forest-800 hover:text-cream-50 hover:-translate-y-0.5"> Login</a>
         </div>
     </header>
 
@@ -401,7 +401,7 @@
                     </div>
                     <div>
                         <div class="font-display text-3xl font-bold text-cream-50" data-count="7">0</div>
-                        <div class="mt-1 text-[11px] uppercase tracking-wider text-forest-300">Days AVP production</div>
+                        <div class="mt-1 text-[11px] uppercase tracking-wider text-forest-300">Days  production</div>
                     </div>
                     <div>
                         <div class="font-display text-3xl font-bold text-cream-50">24/7</div>
