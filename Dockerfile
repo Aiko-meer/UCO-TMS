@@ -1,18 +1,20 @@
 # syntax=docker/dockerfile:1
 
 # Laravel 12 / PHP 8.2 on Apache. Render routes traffic to $PORT, which the
-# entrypoint applies before Apache starts.
-FROM php:8.2-apache
+# entrypoint applies before Apache starts. Pin Debian bookworm so package
+# names stay stable.
+FROM php:8.2-apache-bookworm
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
-    COMPOSER_ALLOW_SUPERUSER=1
+    COMPOSER_ALLOW_SUPERUSER=1 \
+    DEBIAN_FRONTEND=noninteractive
 
 # Libraries for pdo_mysql, mbstring, gd (PhpSpreadsheet), intl and zip.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates git unzip libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
         libicu-dev libonig-dev libxml2-dev libcurl4-openssl-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" \
+    && docker-php-ext-install -j2 \
         pdo_mysql bcmath gd intl mbstring zip opcache \
         dom simplexml xml xmlwriter xmlreader curl \
     && a2enmod rewrite headers \
