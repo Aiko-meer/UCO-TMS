@@ -74,7 +74,7 @@ function sendDenyEmailWithEmailJS(event, softId, studentEmail, studentName) {
     const templateParams = {
         to_email: studentEmail,
         to_name: studentName,
-        to_title: 'Update on Your Softcopy Picture Request',
+        to_title: 'Denied Request Notification',
         denial_reason: reasonText
     };
 
