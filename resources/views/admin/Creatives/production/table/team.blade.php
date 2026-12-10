@@ -48,7 +48,7 @@
                                             <img width="32"
                                         height="32"
                                         class="rounded-circle mr-8pt"
-                                        src="{{ $member->image ? asset('storage/' . $member->image) : 'https://via.placeholder.com/100' }}"
+                                        src="{{ $member->image ? media_url($member->image) : 'https://via.placeholder.com/100' }}"
                                         alt="account" />   
                                         </div>
                                         <span class="flex d-flex flex-column mr-8pt">

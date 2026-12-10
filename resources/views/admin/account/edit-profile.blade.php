@@ -112,7 +112,7 @@
                                                 <div class="col-sm-9 media align-items-center">
                                                     <span class="media-left mr-16pt">
                                                         <img id="profile-photo-preview"
-                                                             src="{{ $hasPhoto ? asset('storage/' . $account->image) : '' }}"
+                                                             src="{{ $hasPhoto ? media_url($account->image) : '' }}"
                                                              alt="{{ $account->fullname }}"
                                                              width="56"
                                                              height="56"

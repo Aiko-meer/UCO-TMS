@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render terminates TLS at its edge and forwards X-Forwarded-* headers.
+        // Trusting them keeps generated URLs HTTPS and secure cookies working.
+        $middleware->trustProxies(at: '*');
+
         // Short name used in routes: ->middleware('role:admin')
         $middleware->alias([
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,

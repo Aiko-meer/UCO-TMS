@@ -24,6 +24,10 @@
 /storage/*.key
 /storage/pail
 /vendor
+# Database dumps are moved to the hosted database, never committed.
+/uco-tms.sql
+/uco-tms-backup-*.sql
+
 Homestead.json
 Homestead.yaml
 Thumbs.db

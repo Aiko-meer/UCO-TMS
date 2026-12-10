@@ -38,7 +38,7 @@
                                         <img width="32"
                                              height="32"
                                              class="rounded-circle mr-8pt"
-                                             src="{{ asset('storage/' . $currentUser->image) }}"
+                                             src="{{ media_url($currentUser->image) }}"
                                              alt="{{ $currentUser->fullname }}" />
                                     @else
                                         <span class="nav-avatar-initials mr-8pt" aria-hidden="true">{{ strtoupper(mb_substr($currentUser->fullname, 0, 1)) }}</span>

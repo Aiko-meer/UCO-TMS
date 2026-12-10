@@ -90,7 +90,7 @@
                         <div class="row align-items-center">
                             <div class="col-md-4 text-center mb-3 mb-md-0 border-md-right">
                                 @if($hasAvatar)
-                                    <img src="{{ asset('storage/' . $user->image) }}" alt="{{ $user->fullname }}"
+                                    <img src="{{ media_url($user->image) }}" alt="{{ $user->fullname }}"
                                          class="avatar-lg rounded-circle shadow-sm border mb-3">
                                 @else
                                     <div class="avatar-initials shadow-sm mb-3" aria-hidden="true">{{ $initials }}</div>

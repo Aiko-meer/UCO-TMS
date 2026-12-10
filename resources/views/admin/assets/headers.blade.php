@@ -105,16 +105,22 @@
      @livewireStyles
   <script src="https://cdn.jsdelivr.net/npm/pusher-js@8.4.0/dist/web/pusher.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/laravel-echo@1.16.1/dist/echo.iife.js"></script>
+@php
+    // Locally Reverb shares the app host; on Render it is its own HTTPS service.
+    $echoHost = config('reverb.client.host') ?: request()->getHost();
+    $echoPort = (int) config('reverb.client.port', 8080);
+    $echoTls  = (bool) config('reverb.client.tls', false);
+@endphp
 <script>
     window.Pusher = Pusher;
     window.Echo = new Echo({
         broadcaster: 'pusher',
         key: '{{ config('reverb.apps.apps.0.key') }}',
         cluster: 'mt1',                       // required by the client, ignored by Reverb
-        wsHost: window.location.hostname,
-        wsPort: {{ env('REVERB_PORT', 8080) }},
-        wssPort: {{ env('REVERB_PORT', 8080) }},
-        forceTLS: false,
+        wsHost: @json($echoHost),
+        wsPort: {{ $echoPort }},
+        wssPort: {{ $echoPort }},
+        forceTLS: {{ $echoTls ? 'true' : 'false' }},
         enabledTransports: ['ws', 'wss'],
     });
 </script>

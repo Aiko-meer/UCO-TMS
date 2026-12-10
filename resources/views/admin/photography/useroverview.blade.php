@@ -19,7 +19,7 @@
                 <div class="row align-items-center">
                     <!-- Left: Profile Image -->
                     <div class="col-md-4 text-center border-right">
-                        <img src="{{ $user->image ? asset('storage/' . $user->image) : 'https://via.placeholder.com/100' }}" alt="Profile Image" class="rounded-circle shadow-sm border mb-3" style="width: 120px; height: 120px; object-fit: cover;">
+                        <img src="{{ $user->image ? media_url($user->image) : 'https://via.placeholder.com/100' }}" alt="Profile Image" class="rounded-circle shadow-sm border mb-3" style="width: 120px; height: 120px; object-fit: cover;">
                         <h5 class="font-weight-bold text-dark mb-1">{{ $user->fullname }}</h5>
                         <p class="text-muted small mb-0">{{ ucwords(str_replace('_', ' ', $user->user_type)) }}</p>
                     </div>

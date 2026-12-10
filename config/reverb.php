@@ -99,4 +99,21 @@ return [
 
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Browser Client
+    |--------------------------------------------------------------------------
+    |
+    | Where the browser should reach the websocket server. Locally Reverb runs
+    | on the same host as the app; on Render it is a separate HTTPS service, so
+    | these can differ from the server-side REVERB_HOST/PORT values above.
+    |
+    */
+
+    'client' => [
+        'host' => env('REVERB_CLIENT_HOST', env('REVERB_HOST')),
+        'port' => (int) env('REVERB_CLIENT_PORT', env('REVERB_PORT', 8080)),
+        'tls' => filter_var(env('REVERB_CLIENT_TLS', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];
