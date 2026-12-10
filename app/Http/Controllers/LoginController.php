@@ -84,6 +84,11 @@ class LoginController extends Controller
         $user = $request->user();
         if ($user) {
             LoginAudit::record('logout', $user, $user->email, $request);
+
+            // Leave immediately — do not stay "online" until the 5 minute window passes.
+            \Illuminate\Support\Facades\DB::table('users')
+                ->where('id', $user->getKey())
+                ->update(['last_seen_at' => null]);
         }
 
         Auth::logout();

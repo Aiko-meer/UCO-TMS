@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\Rules\Password;
 use Tests\TestCase;
 
@@ -35,6 +36,7 @@ class LoginSecurityTest extends TestCase
             $table->integer('verified')->default(0);
             $table->string('image')->nullable();
             $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_seen_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });
@@ -204,6 +206,27 @@ class LoginSecurityTest extends TestCase
 
         $events = LoginAudit::orderBy('id')->pluck('event')->all();
         $this->assertSame(['login_success', 'logout'], $events);
+    }
+
+    public function test_authenticated_activity_records_last_seen_at(): void
+    {
+        $user = $this->makeUser();
+
+        Route::middleware(['web', 'auth'])->get('/_presence-check', fn () => 'ok');
+
+        $this->actingAs($user)->get('/_presence-check')->assertOk();
+
+        $this->assertNotNull($user->fresh()->last_seen_at);
+    }
+
+    public function test_logout_clears_last_seen_at_immediately(): void
+    {
+        $user = $this->makeUser();
+        $user->forceFill(['last_seen_at' => now()])->save();
+
+        $this->actingAs($user)->post('/logout')->assertRedirect(route('login'));
+
+        $this->assertNull($user->fresh()->last_seen_at);
     }
 
     public function test_weak_passwords_are_rejected_by_the_default_rule(): void

@@ -33,6 +33,7 @@ class PerformanceTest extends TestCase
             $table->string('user_type')->default('admin');
             $table->integer('verified')->default(1);
             $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_seen_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

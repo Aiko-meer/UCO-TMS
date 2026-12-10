@@ -22,6 +22,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => \App\Http\Middleware\EnsureAccountIsActive::class,
         ]);
 
+        // Presence: keep users.last_seen_at fresh while someone is signed in.
+        $middleware->web(append: [
+            \App\Http\Middleware\UpdateLastSeen::class,
+        ]);
+
         // Where logged-in people are sent if they open the login page again
         $middleware->redirectUsersTo('/admin/dashboard');
     })

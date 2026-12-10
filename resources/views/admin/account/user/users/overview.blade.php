@@ -129,9 +129,11 @@
                                         @endif
 
                                         @if($isOnline)
-                                            <span class="badge badge-success px-2 py-1">● Online</span>
+                                            <span class="badge badge-success px-2 py-1"
+                                                  title="Last activity {{ \Carbon\Carbon::parse($user->last_seen_at)->diffForHumans() }}">● Online</span>
                                         @else
-                                            <span class="badge badge-secondary px-2 py-1">● Offline</span>
+                                            <span class="badge badge-secondary px-2 py-1"
+                                                  title="{{ $user->last_seen_at ? 'Last seen '.\Carbon\Carbon::parse($user->last_seen_at)->diffForHumans() : 'Has not signed in yet' }}">● Offline</span>
                                         @endif
                                     </div>
                                 </div>

@@ -36,6 +36,7 @@ class NotificationTest extends TestCase
             $table->string('employee_id')->nullable();
             $table->integer('verified')->default(1);
             $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_seen_at')->nullable();
             $table->rememberToken();
             $table->timestamps();
         });

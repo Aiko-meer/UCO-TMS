@@ -38,6 +38,9 @@ class UserController extends Controller
                     $query->where('specification', 'publication')->where('status', '1');
                 },
             ])
+            // The signed-in administrator does not need to see their own
+            // account in the management table (and must not delete it).
+            ->where('id', '!=', (int) auth()->id())
             ->orderBy('verified', 'asc')
             ->orderBy('id', 'desc')
             ->get();
