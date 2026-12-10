@@ -15,7 +15,7 @@ class StoreSocmedRequest extends PublicRequestForm
             'department' => ['required', 'string', 'max:255'],
             'purpose'             => ['required', 'string', 'max:2000'],
             'date_needed'         => ['required', 'date'],
-            'category'            => ['required', 'string', 'max:100'],
+            'category'            => ['required', 'string', 'max:255'],
             'category_layout'     => ['nullable', 'string', 'max:100'],
             'specification'       => ['required', 'string', 'max:100'],
             'content_information' => ['nullable', 'string', 'max:5000'],
@@ -36,6 +36,27 @@ class StoreSocmedRequest extends PublicRequestForm
         }
 
         return $rules;
+    }
+
+    /**
+     * The public form posts Category as checkboxes (category[]). Staff forms
+     * still post a single value. Both are stored as one comma-separated
+     * string so existing views, exports and notifications keep working.
+     */
+    protected function prepareForValidation(): void
+    {
+        parent::prepareForValidation();
+
+        $category = $this->input('category');
+
+        if (is_array($category)) {
+            $selected = array_values(array_unique(array_filter(array_map(
+                fn ($value) => is_string($value) ? trim($value) : $value,
+                $category
+            ), fn ($value) => $value !== null && $value !== '')));
+
+            $this->merge(['category' => implode(', ', $selected)]);
+        }
     }
 
     public function attributes(): array

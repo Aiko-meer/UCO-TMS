@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UCO-TMS Deployment Runbook</title>
+<style>
+    @page { size: A4; margin: 15mm 14mm 16mm; }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+        font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        color: #22301F;
+        font-size: 10.2pt;
+        line-height: 1.55;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    h1, h2, h3, h4 { margin: 0; color: #122418; }
+    h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 20pt;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        line-height: 1.15;
+    }
+    h3 {
+        font-size: 12.5pt;
+        margin: 16pt 0 5pt;
+        letter-spacing: -0.005em;
+    }
+    h4 { font-size: 10.5pt; margin: 11pt 0 3pt; }
+    p { margin: 0 0 7pt; }
+    ul, ol { margin: 0 0 8pt; padding-left: 16pt; }
+    li { margin-bottom: 3pt; }
+    strong { color: #122418; }
+    a { color: #4F7D5C; text-decoration: none; }
+
+    .muted { color: #5E7461; }
+    .small { font-size: 9pt; }
+    .tiny { font-size: 8.2pt; }
+
+    /* ---------- Cover ---------- */
+    .cover {
+        height: 252mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 4mm 2mm 0;
+    }
+    .cover-top { display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+        width: 34px; height: 34px; border-radius: 10px;
+        background: #1F3D2B; color: #F7F4EA;
+        display: flex; align-items: center; justify-content: center;
+        font-family: Georgia, serif; font-size: 10pt; font-weight: 700; letter-spacing: .02em;
+    }
+    .brand-name { font-size: 10pt; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #A8853A; }
+    .cover-tag {
+        border: 1px solid #DCE7D8; border-radius: 999px; padding: 5px 12px;
+        font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; color: #5E7461; background: #FFFDF8;
+    }
+    .cover-main { padding: 6mm 0 0; }
+    .cover-kicker { color: #A8853A; font-size: 9pt; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: 10px; }
+    .cover-title {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 39pt; line-height: 1.06; font-weight: 600; letter-spacing: -0.02em; color: #122418;
+        margin: 0 0 12px; max-width: 150mm;
+    }
+    .cover-sub { font-size: 12pt; color: #5E7461; max-width: 135mm; line-height: 1.5; }
+    .cover-rule { width: 46mm; height: 2px; background: #C9A24B; margin: 9mm 0 8mm; }
+    .cover-cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 4mm; }
+    .cover-card { border: 1px solid #DCE7D8; border-radius: 12px; padding: 12px 13px; background: #FFFDF8; }
+    .cover-card b { display: block; font-size: 9.5pt; color: #122418; margin-bottom: 2px; }
+    .cover-card span { display: block; font-size: 8.2pt; color: #6B8F71; line-height: 1.4; }
+    .cover-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; border-top: 1px solid #DCE7D8; padding-top: 6mm; margin-top: 10mm; }
+    .cover-meta div { font-size: 8.8pt; color: #5E7461; }
+    .cover-meta b { color: #22301F; font-weight: 600; }
+    .cover-foot { font-size: 7.8pt; color: #8CA08D; border-top: 1px solid #EDF1E7; padding-top: 4mm; }
+
+    /* ---------- Sections ---------- */
+    .section { page-break-before: always; }
+    .section-head { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #1F3D2B; padding-bottom: 6px; margin-bottom: 12px; }
+    .section-num {
+        font-family: Georgia, serif; font-size: 13pt; color: #A8853A; font-weight: 700; min-width: 22px;
+    }
+    .section-head h2 { font-size: 19pt; }
+    .lede { font-size: 10.6pt; color: #5E7461; margin: 0 0 12px; }
+
+    /* ---------- TOC ---------- */
+    .toc { list-style: none; padding: 0; margin: 6pt 0 0; }
+    .toc li { display: flex; gap: 10px; padding: 6.5pt 0; border-bottom: 1px dotted #DCE7D8; font-size: 10.4pt; }
+    .toc .n { font-family: Georgia, serif; color: #A8853A; font-weight: 700; width: 18px; }
+    .toc .t { flex: 1; color: #22301F; }
+    .toc .d { color: #8CA08D; font-size: 8.6pt; }
+
+    /* ---------- Callouts ---------- */
+    .note, .warn, .tip {
+        border-left: 3px solid #6B8F71; background: #F7F4EA;
+        padding: 9px 12px; border-radius: 0 8px 8px 0; margin: 9pt 0 10pt; font-size: 9.2pt;
+    }
+    .warn { border-left-color: #A8574A; background: #FBF1EE; }
+    .tip { border-left-color: #A8853A; background: #FBF7EA; }
+    .note > b:first-child, .warn > b:first-child, .tip > b:first-child { display: block; font-size: 8pt; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 3px; }
+    .note > b:first-child { color: #4F7D5C; }
+    .warn > b:first-child { color: #A8574A; }
+    .tip > b:first-child { color: #A8853A; }
+
+    /* ---------- Code ---------- */
+    code {
+        font-family: Consolas, "Courier New", monospace; font-size: 8.8pt;
+        background: #F1F5EC; color: #1F3D2B; padding: 1px 4px; border-radius: 4px;
+    }
+    pre {
+        font-family: Consolas, "Courier New", monospace;
+        font-size: 8.1pt; line-height: 1.45; color: #EAF2E7;
+        background: #1F3D2B; border-radius: 9px; padding: 10px 12px;
+        margin: 6pt 0 10pt; white-space: pre-wrap; word-break: break-word;
+    }
+    pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+    .cmd-label { font-size: 7.6pt; letter-spacing: .1em; text-transform: uppercase; color: #8CA08D; margin: 9pt 0 3pt; }
+
+    /* ---------- Tables ---------- */
+    table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 8.6pt; }
+    th {
+        background: #F7F4EA; color: #5E7461; font-size: 7.6pt; font-weight: 700;
+        letter-spacing: .05em; text-transform: uppercase; text-align: left;
+        padding: 6px 7px; border-bottom: 1px solid #DCE7D8; vertical-align: bottom;
+    }
+    td { padding: 6px 7px; border-bottom: 1px solid #EDF1E7; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    td.mono, th.mono { font-family: Consolas, "Courier New", monospace; font-size: 7.9pt; }
+    .nowrap { white-space: nowrap; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    table.compact { font-size: 8.1pt; }
+    table.compact td { padding: 5px 7px; }
+    table.compact code { font-size: 8.2pt; }
+    table.compact td.mono { font-size: 7.5pt; }
+
+    /* ---------- Diagram ---------- */
+    .diagram { display: grid; grid-template-columns: 1fr 34px 1fr 34px 1fr; gap: 0; align-items: center; margin: 10pt 0 14pt; }
+    .node { border: 1px solid #DCE7D8; border-radius: 12px; background: #FFFDF8; padding: 11px 12px; min-height: 62px; }
+    .node .k { font-size: 7.4pt; letter-spacing: .12em; text-transform: uppercase; color: #A8853A; font-weight: 700; }
+    .node .t { font-size: 10pt; font-weight: 700; color: #122418; margin-top: 2px; }
+    .node .s { font-size: 7.8pt; color: #6B8F71; margin-top: 2px; line-height: 1.35; }
+    .arrow { text-align: center; color: #A8853A; font-size: 15pt; }
+    .diagram-note { font-size: 8.2pt; color: #8CA08D; text-align: center; margin-top: -6pt; margin-bottom: 12pt; }
+
+    /* ---------- Misc ---------- */
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+    .card { border: 1px solid #DCE7D8; border-radius: 10px; padding: 10px 12px; background: #FFFDF8; }
+    .card h4 { margin-top: 0; }
+    .checklist { list-style: none; padding: 0; margin: 6pt 0; }
+    .checklist li { padding: 4pt 0 4pt 20px; position: relative; border-bottom: 1px dotted #EDF1E7; font-size: 9.4pt; }
+    .checklist li::before { content: "☐"; position: absolute; left: 0; color: #6B8F71; font-size: 11pt; }
+    .two-col { column-count: 2; column-gap: 18px; }
+    .two-col p, .two-col li { break-inside: avoid; }
+    .toc-page { padding-top: 2mm; }
+    .kicker { font-size: 8pt; letter-spacing: .16em; text-transform: uppercase; color: #A8853A; font-weight: 700; margin-bottom: 6px; }
+    .footer-note { margin-top: 14pt; border-top: 1px solid #EDF1E7; padding-top: 6pt; font-size: 7.8pt; color: #8CA08D; }
+    .badge { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 7.4pt; font-weight: 700; letter-spacing: .04em; }
+    .badge.yes { background: #FBF1EE; color: #A8574A; }
+    .badge.no { background: #F1F5EC; color: #4F7D5C; }
+    .badge.free { background: #FBF7EA; color: #A8853A; }
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<div class="cover">
+    <div class="cover-top">
+        <div class="brand">
+            <div class="brand-mark">UCO</div>
+            <div>
+                <div class="brand-name">UCO&nbsp;TMS</div>
+                <div class="tiny muted">University Communication Office · Task Management System</div>
+            </div>
+        </div>
+        <div class="cover-tag">Deployment Runbook</div>
+    </div>
+
+    <div class="cover-main">
+        <div class="cover-kicker">Operations manual · edition 1.0</div>
+        <h1 class="cover-title">Deploying UCO-TMS to Render</h1>
+        <p class="cover-sub">A complete, beginner-friendly walkthrough of the production architecture, the one-time deployment, and the day-to-day maintenance of the system.</p>
+        <div class="cover-rule"></div>
+
+        <div class="cover-cards">
+            <div class="cover-card">
+                <b>Runtime</b>
+                <span>Docker image with PHP 8.2 and Apache, hosted on Render's free web service.</span>
+            </div>
+            <div class="cover-card">
+                <b>Data</b>
+                <span>TiDB Cloud Starter, MySQL-compatible, database <code>uco_tms</code>.</span>
+            </div>
+            <div class="cover-card">
+                <b>Files &amp; realtime</b>
+                <span>Cloudflare R2 for uploads, Laravel Reverb for live notifications.</span>
+            </div>
+        </div>
+
+        <div class="cover-meta">
+            <div><b>Application</b> &nbsp;Laravel 12 · PHP 8.2 · Blade</div>
+            <div><b>Deployment target</b> &nbsp;Render (Singapore, free plan)</div>
+            <div><b>Database</b> &nbsp;TiDB Cloud Starter (MySQL 8.0 compatible)</div>
+            <div><b>Object storage</b> &nbsp;Cloudflare R2 (S3 API)</div>
+            <div><b>Source control</b> &nbsp;GitHub · <span class="mono">Aiko-meer/UCO-TMS</span> · branch <span class="mono">main</span></div>
+            <div><b>Document date</b> &nbsp;10 December 2026</div>
+        </div>
+    </div>
+
+    <div class="cover-foot">
+        This document contains no passwords, API keys, or private tokens. All secrets live only in the Render dashboard and in your password manager.
+    </div>
+</div>
+
+<!-- ============================ TOC ============================ -->
+<div class="section toc-page">
+    <div class="kicker">Contents</div>
+    <h2>What this document covers</h2>
+    <p class="lede">Read sections 1 and 2 once. Keep sections 3 to 6 as the checklist you return to whenever you deploy or repair the system.</p>
+
+    <ul class="toc">
+        <li><span class="n">1</span><span class="t">How the deployment works<span class="d"> — architecture, request flow, container boot, storage</span></span></li>
+        <li><span class="n">2</span><span class="t">Before you start<span class="d"> — accounts, tools, repository, and the files that were added</span></span></li>
+        <li><span class="n">3</span><span class="t">One-time deployment<span class="d"> — database, file bucket, push, Blueprint, first build</span></span></li>
+        <li><span class="n">4</span><span class="t">Verification<span class="d"> — what “working” looks like after the first deploy</span></span></li>
+        <li><span class="n">5</span><span class="t">Day-to-day operations<span class="d"> — updates, environment changes, secrets, backups</span></span></li>
+        <li><span class="n">6</span><span class="t">Troubleshooting<span class="d"> — the errors this project has already met, and their fixes</span></span></li>
+        <li><span class="n">A</span><span class="t">Appendix<span class="d"> — environment variables, non-secret identifiers, deployment checklist</span></span></li>
+    </ul>
+
+    <div class="note">
+        <b>Who this is for</b>
+        Anyone who can open Command Prompt, copy a command, and click through a web dashboard. No prior Docker or cloud experience is assumed. Commands are written for Windows with XAMPP installed at <code>C:\xampp</code>.
+    </div>
+
+    <div class="tip">
+        <b>The one rule that matters most</b>
+        Never commit <code>.env</code>, database dumps, or any credential. The repository is public-facing; secrets belong in the Render dashboard only.
+    </div>
+</div>
+
+<!-- ============================ 1. HOW IT WORKS ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">1</span><h2>How the deployment works</h2></div>
+    <p class="lede">Four managed services and one Git repository. Each has a single job, and the application code knows how to reach the others through environment variables.</p>
+
+    <div class="diagram">
+        <div class="node">
+            <div class="k">Browser</div>
+            <div class="t">Staff &amp; requesters</div>
+            <div class="s">HTTPS pages, file uploads, WebSocket notifications</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+            <div class="k">Render · web service</div>
+            <div class="t">uco-tms</div>
+            <div class="s">Docker · PHP 8.2 · Apache · Laravel 12</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+            <div class="k">TiDB Cloud Starter</div>
+            <div class="t">MySQL-compatible</div>
+            <div class="s">Database <code>uco_tms</code>, TLS port 4000</div>
+        </div>
+    </div>
+    <div class="diagram" style="grid-template-columns: 1fr 34px 1fr 34px 1fr;">
+        <div class="node">
+            <div class="k">GitHub</div>
+            <div class="t">Aiko-meer/UCO-TMS</div>
+            <div class="s">Branch <code>main</code>; every push triggers a deploy</div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="node">
+            <div class="k">Render · Blueprint</div>
+            <div class="t">render.yaml</div>
+            <div class="s">Declares both services and their settings</div>
+        </div>
+        <div class="arrow">↔</div>
+        <div class="node">
+            <div class="k">Cloudflare R2</div>
+            <div class="t">Bucket <code>uco-tms</code></div>
+            <div class="s">Public profile images and private request files</div>
+        </div>
+    </div>
+    <p class="diagram-note">A second Render service, <code>uco-tms-reverb</code>, hosts the WebSocket server used for live notifications.</p>
+
+    <h3>The request path, in plain language</h3>
+    <ol>
+        <li>A staff member opens <code>https://uco-tms.onrender.com</code>. Render's edge terminates TLS and forwards the request to the Apache container.</li>
+        <li>Laravel reads its configuration from environment variables injected by Render — database host, storage keys, Reverb endpoints.</li>
+        <li>Database queries go to TiDB Cloud over an encrypted connection. Sessions, cache and queue jobs also live in the database, so nothing depends on the container's disk.</li>
+        <li>Uploads are written to Cloudflare R2 through its S3-compatible API. The container's own filesystem is temporary and is wiped on every deploy.</li>
+        <li>When a notification is created, the app publishes it to Reverb. The browser receives it over WSS; if Reverb is asleep, the page falls back to polling.</li>
+    </ol>
+
+    <h3>Why the container is built the way it is</h3>
+    <table>
+        <thead><tr><th style="width:32%">Piece</th><th>Responsibility</th></tr></thead>
+        <tr><td class="mono">Dockerfile</td><td>Starts from <code>php:8.2-apache-bookworm</code>, installs the missing PHP extensions (pdo_mysql, gd, intl, zip, mbstring, bcmath, opcache), enables Apache rewrite/headers, installs Composer dependencies, and copies the application.</td></tr>
+        <tr><td class="mono">docker/entrypoint.sh</td><td>Runs on every boot. It rebinds Apache to Render's <code>$PORT</code>, clears stale config, runs <code>migrate --force</code> with retries, links storage, rebuilds caches, then starts Apache. When <code>APP_ROLE=reverb</code>, it starts <code>reverb:start</code> instead.</td></tr>
+        <tr><td class="mono">render.yaml</td><td>The Blueprint: two free Docker services in Singapore, environment variables, health check at <code>/up</code>, and which values must be entered manually (<code>sync: false</code>).</td></tr>
+        <tr><td class="mono">config/filesystems.php</td><td>When <code>STORAGE_DRIVER=s3</code>, the <code>public</code> and <code>local</code> disks both point to R2. Locally, they remain ordinary folders.</td></tr>
+        <tr><td class="mono">app/helpers.php</td><td><code>media_url()</code> builds the correct public URL on either disk, replacing hard-coded <code>asset('storage/...')</code> calls in 17 Blade views.</td></tr>
+        <tr><td class="mono">bootstrap/app.php</td><td>Trusts Render's proxy headers so Laravel knows requests are HTTPS and generates correct URLs.</td></tr>
+        <tr><td class="mono">config/reverb.php + headers</td><td>Separates the server-side Reverb host from the browser-facing host, so WebSockets connect to <code>uco-tms-reverb.onrender.com</code> on port 443 with TLS.</td></tr>
+    </table>
+
+    <div class="note">
+        <b>Free-plan realities</b>
+        The web service sleeps after 15 minutes without traffic and wakes on the next visit (about 50 seconds). Reverb sleeps too; the UI falls back to polling. There is no persistent disk — which is exactly why R2 exists in the design.
+    </div>
+</div>
+
+<!-- ============================ 2. BEFORE YOU START ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">2</span><h2>Before you start</h2></div>
+    <p class="lede">Four free accounts and one local copy of the project. Everything below is free at the scale this system uses.</p>
+
+    <div class="grid2">
+        <div class="card">
+            <h4>Accounts</h4>
+            <ul class="small" style="margin-bottom:0">
+                <li><b>GitHub</b> — repository <code>Aiko-meer/UCO-TMS</code></li>
+                <li><b>Render</b> — signs in with GitHub</li>
+                <li><b>TiDB Cloud</b> — Starter plan, no card required</li>
+                <li><b>Cloudflare</b> — R2 object storage</li>
+            </ul>
+        </div>
+        <div class="card">
+            <h4>Local tools</h4>
+            <ul class="small" style="margin-bottom:0">
+                <li><b>Git for Windows</b> — <code>git</code> on PATH</li>
+                <li><b>XAMPP</b> — provides <code>mysqldump.exe</code>, <code>mysql.exe</code>, <code>php.exe</code></li>
+                <li>A browser and a text editor (Notepad is enough)</li>
+                <li>Your local database <code>uco-tms</code> with the data to migrate</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>What was added to the repository</h3>
+    <table>
+        <thead><tr><th style="width:30%">File</th><th>Purpose</th></tr></thead>
+        <tr><td class="mono">Dockerfile</td><td>Builds the production image.</td></tr>
+        <tr><td class="mono">docker/entrypoint.sh</td><td>Boot sequence for both services (web and Reverb).</td></tr>
+        <tr><td class="mono">.dockerignore</td><td>Keeps <code>.env</code>, tests, dumps, node_modules and logos out of the image.</td></tr>
+        <tr><td class="mono">render.yaml</td><td>Blueprint for <code>uco-tms</code> and <code>uco-tms-reverb</code>.</td></tr>
+        <tr><td class="mono">.env.example</td><td>Documented list of every production variable, with no real secrets.</td></tr>
+        <tr><td class="mono">.gitignore</td><td>Now also excludes database dumps (<code>/uco-tms.sql</code>).</td></tr>
+    </table>
+
+    <div class="warn">
+        <b>Do not store these in the repository</b>
+        <code>.env</code>, <code>uco-tms.sql</code>, database passwords, R2 Access Key ID / Secret, Reverb app secret, and <code>APP_KEY</code>. If any of them ever reach GitHub, rotate them immediately.
+    </div>
+
+    <h3>Current non-secret configuration</h3>
+    <table>
+        <thead><tr><th style="width:38%">Item</th><th>Value</th></tr></thead>
+        <tr><td>Web service URL</td><td class="mono">https://uco-tms.onrender.com</td></tr>
+        <tr><td>Realtime service URL</td><td class="mono">wss://uco-tms-reverb.onrender.com</td></tr>
+        <tr><td>Render region / plan</td><td>Singapore · Free</td></tr>
+        <tr><td>Database engine</td><td>TiDB Cloud Starter v8.5.3 (MySQL 8.0 compatible)</td></tr>
+        <tr><td>Database name / port</td><td class="mono">uco_tms</span> · <span class="mono">4000</span></td></tr>
+        <tr><td>R2 bucket</td><td class="mono">uco-tms</td></tr>
+        <tr><td>Public file URL</td><td class="mono">https://pub-&lt;hash&gt;.r2.dev</td></tr>
+        <tr><td>Local source database</td><td class="mono">uco-tms</span> (18 tables, 1 user)</td></tr>
+    </table>
+</div>
+
+<!-- ============================ 3. DEPLOYMENT ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">3</span><h2>One-time deployment</h2></div>
+    <p class="lede">Follow the six stages in order. Each stage ends with a check; do not continue until the check passes.</p>
+
+    <h3>3.1 · Dump the local database</h3>
+    <p>Open <b>Command Prompt</b> and run:</p>
+    <div class="cmd-label">Command Prompt · project folder</div>
+    <pre><code>cd /d C:\Users\User\Documents\UCO-TMS
+"C:\xampp\mysql\bin\mysqldump.exe" -u root -p --single-transaction --no-tablespaces --default-character-set=utf8mb4 "uco-tms" &gt; uco-tms.sql</code></pre>
+    <p>Enter the local MySQL root password when asked. The prompt shows nothing while you type. Then check the file:</p>
+    <pre><code>dir uco-tms.sql</code></pre>
+    <p class="small muted">Expected: roughly 900 KB and a modification time of a few seconds ago. The file is ignored by Git and by Docker.</p>
+
+    <h3>3.2 · Create the free database (TiDB Cloud Starter)</h3>
+    <ol>
+        <li>Sign in at <code>tidbcloud.com</code> and click <b>Create Resource → TiDB → Starter</b>. Choose AWS, Singapore, name it <code>uco-tms-db</code>, compatibility <b>MySQL</b>.</li>
+        <li>Wait for <b>Available</b>, then click <b>Connect</b>. Choose <b>Public Endpoint</b> and copy the Host, Port (<code>4000</code>) and Username.</li>
+        <li>Click <b>Generate Password</b> and save it immediately. It is shown once.</li>
+        <li>Under <b>Network Access</b>, allow all IPs (<code>0.0.0.0/0</code>) so Render can connect. Tighten this later only if you have fixed egress IPs.</li>
+    </ol>
+
+    <div class="cmd-label">Create the application database</div>
+    <pre><code>"C:\xampp\mysql\bin\mysql.exe" -h &lt;TIDB_HOST&gt; -P 4000 -u &lt;TIDB_USER&gt; -p --ssl ^
+  -e "CREATE DATABASE IF NOT EXISTS uco_tms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"</code></pre>
+
+    <p>Then import the dump. The interactive <code>SOURCE</code> method avoids quoting and password problems:</p>
+    <div class="cmd-label">Connect, then import inside the MySQL prompt</div>
+    <pre><code>"C:\xampp\mysql\bin\mysql.exe" -h &lt;TIDB_HOST&gt; -P 4000 -u &lt;TIDB_USER&gt; -p --ssl
+
+MySQL [(none)]&gt; CREATE DATABASE IF NOT EXISTS uco_tms CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+MySQL [(none)]&gt; USE uco_tms;
+MySQL [uco_tms]&gt; SOURCE C:/Users/User/Documents/UCO-TMS/uco-tms.sql
+MySQL [uco_tms]&gt; SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='uco_tms';
+MySQL [uco_tms]&gt; SELECT COUNT(*) FROM users;
+MySQL [uco_tms]&gt; exit</code></pre>
+    <p><b>Pass:</b> the two counts are <b>18</b> and <b>1</b>.</p>
+
+    <div class="warn">
+        <b>Two harmless messages you may see</b>
+        <code>Unsupported charset cp850</code> can appear twice at the very end. The dump switches to utf8mb4 at the top; these are the Windows console's default charset being restored after all data is written. Ignore them.
+    </div>
+
+    <h3>3.3 · Create the file bucket (Cloudflare R2)</h3>
+    <ol>
+        <li>Cloudflare dashboard → <b>R2 Object Storage</b> → complete the <b>$0</b> subscription.</li>
+        <li><b>Create bucket</b> → <code>uco-tms</code> → location Automatic.</li>
+        <li>Bucket → <b>Settings</b> → <b>Public access</b> → enable the <b>r2.dev</b> subdomain and copy its URL.</li>
+        <li><b>Manage R2 API Tokens</b> → <b>Create API token</b> → <b>Object Read &amp; Write</b> → scope to <code>uco-tms</code>. Copy the Access Key ID, Secret Access Key and S3 endpoint.</li>
+        <li>In the bucket, create a folder <code>profile</code> and upload the two existing images from <code>storage\app\public\profile\</code> without renaming them.</li>
+    </ol>
+    <p><b>Pass:</b> opening <code>https://pub-&lt;hash&gt;.r2.dev/profile/20261112101000_zmooVWnRdL.jpg</code> shows the photo (HTTP 200).</p>
+
+    <div class="tip">
+        <b>Endpoint vs public URL</b>
+        The S3 endpoint passed to Render must <strong>not</strong> include <code>/uco-tms</code>; the bucket is a separate variable. The public URL is the <code>r2.dev</code> address, not the S3 endpoint.
+    </div>
+
+    <h3>3.4 · Push the code</h3>
+    <pre><code>cd /d C:\Users\User\Documents\UCO-TMS
+git add -u
+git add .dockerignore .env.example Dockerfile app/helpers.php docker render.yaml
+git status
+git commit -m "Prepare Docker/Render deployment with R2 storage and Reverb client config"
+git push origin main</code></pre>
+    <p>Before committing, confirm the status list contains no <code>.env</code> and no <code>uco-tms.sql</code>. If the push is rejected because the remote moved ahead:</p>
+    <pre><code>git pull --rebase origin main
+git push origin main</code></pre>
+
+    <h3>3.5 · Create the Render Blueprint</h3>
+    <ol>
+        <li>Render dashboard → <b>New + → Blueprint</b> → connect GitHub → choose <code>Aiko-meer/UCO-TMS</code> → branch <code>main</code>.</li>
+        <li>Leave the Blueprint name and path as-is. Render reads <code>render.yaml</code> and asks for the values marked <code>sync: false</code>.</li>
+        <li>Fill the fields using the table in Appendix A. The same <code>APP_KEY</code> and the same three <code>REVERB_APP_*</code> values must be entered for both services.</li>
+        <li>Click <b>Apply</b>. The first build takes roughly 8–12 minutes.</li>
+    </ol>
+
+    <div class="cmd-label">Generate the two values you cannot copy from elsewhere</div>
+    <pre><code>C:\xampp\php\php.exe artisan key:generate --show
+
+C:\xampp\php\php.exe -r "for($i=0;$i&lt;3;$i++){echo bin2hex(random_bytes(16)), PHP_EOL;}"</code></pre>
+    <p class="small muted">The first command prints <code>base64:…</code> for <code>APP_KEY</code>. The second prints three 32-character lines for <code>REVERB_APP_ID</code>, <code>REVERB_APP_KEY</code> and <code>REVERB_APP_SECRET</code>, in that order.</p>
+
+    <h3>3.6 · What the first boot does</h3>
+    <ol>
+        <li>Render builds the image and starts the container on the assigned <code>$PORT</code>.</li>
+        <li>The entrypoint clears config, runs <code>php artisan migrate --force</code> (retries up to five times), links storage, and caches config, routes, events and views.</li>
+        <li>Apache starts and Render's health check (<code>/up</code>) turns the service <b>Live</b>.</li>
+        <li>The Reverb service starts <code>php artisan reverb:start</code> on its own port.</li>
+    </ol>
+    <p class="small muted">Because the imported dump already contains the <code>migrations</code> table, the migrate step reports “Nothing to migrate”. That is success, not a skip.</p>
+</div>
+
+<!-- ============================ 4. VERIFICATION ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">4</span><h2>Verification</h2></div>
+    <p class="lede">A deployment is finished only when all seven checks pass. Test in this order; each one isolates a different part of the system.</p>
+
+    <table>
+        <thead><tr><th style="width:5%">#</th><th style="width:30%">Check</th><th>Pass condition</th></tr></thead>
+        <tr><td>1</td><td>Service status</td><td><code>uco-tms</code> and <code>uco-tms-reverb</code> both show <b>Live</b> in Render.</td></tr>
+        <tr><td>2</td><td>Login page</td><td>Opening the URL returns the sign-in page without a 500 error. First load after idle may take ~50 seconds.</td></tr>
+        <tr><td>3</td><td>Existing credentials</td><td>The migrated account signs in and reaches the dashboard.</td></tr>
+        <tr><td>4</td><td>Data</td><td>Dashboard totals and request lists match the local system.</td></tr>
+        <tr><td>5</td><td>Public files</td><td>The profile avatar loads from the <code>r2.dev</code> URL, not from <code>onrender.com/storage</code>.</td></tr>
+        <tr><td>6</td><td>Writes</td><td>Uploading a new profile photo succeeds and the image survives a page reload.</td></tr>
+        <tr><td>7</td><td>Realtime</td><td>The notification bell updates; browser dev tools show a WSS connection to the Reverb host. If it sleeps, polling still delivers counts.</td></tr>
+    </table>
+
+    <h3>Where to look when a check fails</h3>
+    <ul>
+        <li><b>Render → Logs</b> shows application output (<code>LOG_CHANNEL=stderr</code>) and boot lines such as <code>Migration attempt</code> and Apache startup.</li>
+        <li><b>Render → Events</b> shows deploy history, the commit hash, and build failures.</li>
+        <li><b>TiDB console → SQL Editor</b> lets you check row counts directly, e.g. <code>SELECT COUNT(*) FROM users;</code>.</li>
+        <li><b>Cloudflare R2 → Objects</b> shows the exact object keys; they must match the paths stored in the database (<code>profile/&lt;filename&gt;</code>).</li>
+    </ul>
+
+    <div class="note">
+        <b>First-request timing</b>
+        A free Render service that has been idle must boot the container, reconnect to TiDB, and warm PHP. Expect up to a minute. This is not a deployment failure.
+    </div>
+</div>
+
+<!-- ============================ 5. OPERATIONS ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">5</span><h2>Day-to-day operations</h2></div>
+    <p class="lede">Everything below is done from the GitHub repository or the Render dashboard. No server access is required.</p>
+
+    <h3>5.1 · Deploy a code change</h3>
+    <ol>
+        <li>Commit and push to <code>main</code>.</li>
+        <li>Render auto-deploys both services. Open <b>Events</b> and wait for the new commit to finish building.</li>
+        <li>If auto-deploy is off, use <b>Manual Deploy → Deploy latest commit</b>.</li>
+        <li>Confirm <b>Live</b>, then repeat the seven checks in section 4.</li>
+    </ol>
+
+    <h3>5.2 · Change an environment variable</h3>
+    <ol>
+        <li>Render → service → <b>Environment</b> → edit the value → <b>Save changes</b>.</li>
+        <li>Render redeploys automatically. The entrypoint regenerates the cached config, so the new value takes effect.</li>
+        <li>If the variable belongs to both services (for example Reverb credentials), change both before testing.</li>
+    </ol>
+
+    <h3>5.3 · Rotate secrets</h3>
+    <table>
+        <thead><tr><th style="width:24%">Secret</th><th>Rotation steps</th></tr></thead>
+        <tr><td>Database password</td><td>TiDB → Connect → <b>Reset Password</b>; copy the new one into Render's <code>DB_PASSWORD</code>; redeploy. The local <code>.env</code> is unaffected because it points to localhost.</td></tr>
+        <tr><td>R2 API token</td><td>Create a new token scoped to <code>uco-tms</code>; update <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>; redeploy; delete the old token.</td></tr>
+        <tr><td>Reverb credentials</td><td>Generate three new values; update <code>REVERB_APP_ID/KEY/SECRET</code> on <b>both</b> services; redeploy both.</td></tr>
+        <tr><td>APP_KEY</td><td>Only rotate if compromised. Rotating invalidates encrypted cookies and any encrypted database columns. Update both services and redeploy; users sign in again.</td></tr>
+    </table>
+
+    <h3>5.4 · Backups</h3>
+    <p>Free database tiers do not guarantee backups. Run this weekly and keep the file off GitHub:</p>
+    <pre><code>"C:\xampp\mysql\bin\mysqldump.exe" -h &lt;TIDB_HOST&gt; -P 4000 -u &lt;TIDB_USER&gt; -p --ssl ^
+  --single-transaction --no-tablespaces --default-character-set=utf8mb4 ^
+  uco_tms &gt; backup-%DATE%.sql</code></pre>
+    <p class="small muted">On Command Prompt, replace <code>%DATE%</code> yourself with a safe value such as <code>2026-12-10</code>; the variable contains slashes on some Windows locales.</p>
+
+    <h3>5.5 · Free-tier behaviour and upgrades</h3>
+    <table>
+        <thead><tr><th style="width:30%">Behaviour</th><th>Impact</th><th style="width:26%">Upgrade path</th></tr></thead>
+        <tr><td>Web service sleeps after 15 min idle</td><td>First request after idle takes ~50 s.</td><td>Paid instance keeps it warm.</td></tr>
+        <tr><td>Reverb sleeps as well</td><td>Live updates pause until it wakes; polling covers the gap.</td><td>Paid Reverb instance.</td></tr>
+        <tr><td>No persistent disk</td><td>Uploads must go to R2; local storage is wiped on deploy.</td><td>Not needed with this design.</td></tr>
+        <tr><td>TiDB Starter pauses when idle</td><td>First query after a quiet period is slower.</td><td>Larger TiDB plan.</td></tr>
+        <tr><td>No managed backups</td><td>You own the weekly dump.</td><td>Paid plan with backups.</td></tr>
+    </table>
+
+    <h3>5.6 · Add a custom domain or email later</h3>
+    <ul>
+        <li><b>Domain:</b> Render → Settings → Custom Domains, then update <code>APP_URL</code> and redeploy. No code change is required.</li>
+        <li><b>Email:</b> the app currently uses <code>MAIL_MAILER=log</code>, so password-reset messages appear in the logs. Set SMTP variables in Render when real delivery is needed.</li>
+    </ul>
+</div>
+
+<!-- ============================ 6. TROUBLESHOOTING ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">6</span><h2>Troubleshooting</h2></div>
+    <p class="lede">These are the failures this project has already met during its first deployment, with the exact fix that was applied.</p>
+
+    <table class="compact">
+        <thead><tr><th style="width:31%">Symptom</th><th style="width:24%">Cause</th><th>Fix</th></tr></thead>
+        <tr><td class="mono">xmlreader … ext/dom/dom_ce.h: No such file or directory</td><td>Rebuilding an extension that ships inside the PHP image; the standalone build lacks the full source tree.</td><td>Remove <code>dom simplexml xml xmlreader xmlwriter curl</code> from <code>docker-php-ext-install</code>. They are already enabled.</td></tr>
+        <tr><td class="mono">E: Unable to locate package …</td><td>Wrong Debian release in the base image.</td><td>Pin <code>FROM php:8.2-apache-bookworm</code>.</td></tr>
+        <tr><td class="mono">Access denied … (using password: NO)</td><td>The password prompt received an empty string.</td><td>Generate the TiDB password first, then right-click paste at <code>Enter password:</code>; or use <code>--password="…"</code> on one line.</td></tr>
+        <tr><td class="mono">Unsupported charset cp850</td><td>Windows console charset restored at the end of the dump.</td><td>Ignore. All data is written after <code>SET NAMES utf8mb4</code>.</td></tr>
+        <tr><td class="mono">Connection timed out / refused</td><td>Wrong host or port, paused TiDB instance, or IP allowlist.</td><td>Use port <code>4000</code>; power on the cluster; allow <code>0.0.0.0/0</code> in Network Access.</td></tr>
+        <tr><td class="mono">SSL connection error</td><td>TiDB requires TLS and no CA is configured.</td><td>Keep <code>MYSQL_ATTR_SSL_CA=/etc/ssl/certs/ca-certificates.crt</code>; the container installs <code>ca-certificates</code>.</td></tr>
+        <tr><td>Login loops or 419 page expired</td><td>Wrong <code>APP_URL</code>, stale cookies, or proxy HTTPS not trusted.</td><td>Set the exact <code>https://</code> URL, clear cookies, keep <code>trustProxies(at: '*')</code> and <code>SESSION_SECURE_COOKIE=true</code>.</td></tr>
+        <tr><td>Images broken after deploy</td><td>Missing <code>AWS_URL</code>, bucket not public, or wrong object key.</td><td>Enable the <code>r2.dev</code> URL; verify without a trailing slash; keys must start with <code>profile/</code>.</td></tr>
+        <tr><td>Uploads fail</td><td>Token lacks write permission, or endpoint includes the bucket name.</td><td>Use Object Read &amp; Write; endpoint is <code>https://&lt;account&gt;.r2.cloudflarestorage.com</code> only.</td></tr>
+        <tr><td>WebSocket errors in console</td><td><code>REVERB_CLIENT_HOST</code> wrong or Reverb asleep.</td><td>Point it at <code>uco-tms-reverb.onrender.com</code>, TLS on port 443; polling covers sleep.</td></tr>
+        <tr><td class="mono">Undefined constant … SIGINT (Reverb service)</td><td>Reverb subscribes to SIGINT/SIGTERM/SIGTSTP, but <code>pcntl</code> is not compiled into PHP.</td><td>Add <code>pcntl</code> to <code>docker-php-ext-install</code>. It needs no extra system libraries.</td></tr>
+        <tr><td>502 / 503 on first visit</td><td>Free service cold start, or container crashed.</td><td>Wait 60 s and retry; if persistent, read Logs for the first red line.</td></tr>
+        <tr><td class="mono">! [rejected] main → main (fetch first)</td><td>Remote has commits you do not have locally.</td><td><code>git pull --rebase origin main</code>, then push.</td></tr>
+        <tr><td>Build succeeds, app 500s</td><td>Missing or malformed environment variable.</td><td>Check <code>APP_KEY</code> is <code>base64:…</code> and identical on both services; read Logs.</td></tr>
+    </table>
+
+    <div class="warn">
+        <b>Reading a build failure</b>
+        Render shows only the summary in <b>Events</b>. The actual cause is in <b>Logs</b>, a few lines above the <code>Dockerfile:NN</code> frame. Copy that line, not the final <code>exit code</code>.
+    </div>
+</div>
+
+<!-- ============================ APPENDIX ============================ -->
+<div class="section">
+    <div class="section-head"><span class="section-num">A</span><h2>Appendix</h2></div>
+
+    <h3>A.1 · Environment variables</h3>
+    <table>
+        <thead><tr><th style="width:34%">Key</th><th>Value / source</th><th style="width:9%">Secret</th></tr></thead>
+        <tr><td class="mono">APP_NAME</td><td class="mono">UCO TMS</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">APP_ENV</td><td class="mono">production</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">APP_DEBUG</td><td class="mono">false</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">APP_KEY</td><td><code>php artisan key:generate --show</code>; identical on both services</td><td class="badge yes">Yes</td></tr>
+        <tr><td class="mono">APP_URL</td><td class="mono">https://uco-tms.onrender.com</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">LOG_CHANNEL</td><td class="mono">stderr</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">DB_CONNECTION</td><td class="mono">mysql</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">DB_HOST / DB_PORT</td><td>TiDB host · <code>4000</code></td><td class="badge no">No</td></tr>
+        <tr><td class="mono">DB_DATABASE</td><td class="mono">uco_tms</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">DB_USERNAME</td><td>TiDB Connect dialog (ends in <code>.root</code>)</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">DB_PASSWORD</td><td>Generated in TiDB Connect</td><td class="badge yes">Yes</td></tr>
+        <tr><td class="mono">MYSQL_ATTR_SSL_CA</td><td class="mono">/etc/ssl/certs/ca-certificates.crt</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">SESSION_DRIVER</td><td class="mono">database</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">SESSION_SECURE_COOKIE</td><td class="mono">true</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">CACHE_STORE / QUEUE_CONNECTION</td><td class="mono">database</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">STORAGE_DRIVER</td><td class="mono">s3</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">AWS_ACCESS_KEY_ID</td><td>R2 token</td><td class="badge yes">Yes</td></tr>
+        <tr><td class="mono">AWS_SECRET_ACCESS_KEY</td><td>R2 token secret</td><td class="badge yes">Yes</td></tr>
+        <tr><td class="mono">AWS_DEFAULT_REGION</td><td class="mono">auto</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">AWS_BUCKET</td><td class="mono">uco-tms</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">AWS_ENDPOINT</td><td class="mono">https://&lt;account-id&gt;.r2.cloudflarestorage.com</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">AWS_URL</td><td class="mono">https://pub-&lt;hash&gt;.r2.dev</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">AWS_USE_PATH_STYLE_ENDPOINT</td><td class="mono">true</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">BROADCAST_CONNECTION</td><td class="mono">reverb</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">REVERB_APP_ID / KEY / SECRET</td><td>Three generated values; same on both services</td><td class="badge yes">Yes</td></tr>
+        <tr><td class="mono">REVERB_HOST / CLIENT_HOST</td><td class="mono">uco-tms-reverb.onrender.com</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">REVERB_PORT / CLIENT_PORT</td><td class="mono">443</td><td class="badge no">No</td></tr>
+        <tr><td class="mono">REVERB_SCHEME / CLIENT_TLS</td><td class="mono">https</span> · <span class="mono">true</span></td><td class="badge no">No</td></tr>
+        <tr><td class="mono">MAIL_MAILER</td><td class="mono">log</td><td class="badge no">No</td></tr>
+    </table>
+
+    <h3>A.2 · Deployment checklist</h3>
+    <ul class="checklist">
+        <li>Local dump created and is about 900 KB</li>
+        <li>TiDB Starter running, password saved, network access open</li>
+        <li>Database <code>uco_tms</code> created and imported; counts 18 and 1</li>
+        <li>R2 bucket <code>uco-tms</code> created, public URL enabled</li>
+        <li>Two profile images uploaded under <code>profile/</code> and reachable</li>
+        <li>API token created (Object Read &amp; Write, scoped to the bucket)</li>
+        <li>Code pushed to <code>main</code> without <code>.env</code> or the dump</li>
+        <li>Blueprint applied; all <code>sync: false</code> fields filled</li>
+        <li>Same <code>APP_KEY</code> and Reverb credentials on both services</li>
+        <li>Both services show <b>Live</b></li>
+        <li>Login, data, avatar, upload and notifications verified</li>
+        <li>First backup dump taken and stored outside the repository</li>
+    </ul>
+
+    <div class="footer-note">
+        UCO-TMS · Render deployment runbook · Prepared 10 December 2026. Keep this document with the project's operational notes. For changes to the architecture, update sections 1 and 5 together so the manual stays truthful.
+    </div>
+</div>
+
+</body>
+</html>

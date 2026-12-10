@@ -563,6 +563,11 @@
             o: opts,
             ...o
         });
+        // Checkbox group: lets the requestor pick several options at once.
+        const chk = (n, l, opts, w = 6, o = {}) => f(n, l, 'checks', w, {
+            o: opts,
+            ...o
+        });
         const H = (h, s) => ({
             h,
             s
@@ -633,7 +638,9 @@
                         ph: 'Purpose of the request'
                     }),
                     f('date_needed', 'Date needed', 'date', 6),
-                    sel('category', 'Category', PLATFORMS),
+                    chk('category[]', 'Category', PLATFORMS, 6, {
+                        hint: 'Select one or more platforms.'
+                    }),
                     sel('specification', 'Specification', SPECS),
                     f('album_photo[]', 'Album photos attachment', 'file', 12, {
                         multi: 1,
@@ -905,6 +912,13 @@
             const req = x.opt ? '' : 'required',
                 ph = x.ph ? ` placeholder="${esc(x.ph)}"` : '';
             let c;
+            if (x.t === 'checks') {
+                // Other labels can't be nested inside a <label>, so this group
+                // uses a <div> wrapper instead of the generic one below.
+                const star = x.opt ? '<span class="font-normal text-forest-400"> (optional)</span>' : '<span class="text-red-500"> *</span>';
+                const boxes = `<span class="grid grid-cols-1 sm:grid-cols-2 gap-2">${x.o.map((v,i)=>{v=Array.isArray(v)?v:[v,v];return `<label class="inline-flex items-center gap-2 font-normal"><input type="checkbox" name="${x.n}" value="${esc(v[0])}" ${req&&i===0?'required':''} class="accent-forest-700 w-4 h-4"> ${esc(v[1])}</label>`}).join('')}</span>`;
+                return `<div class="col-span-12 sm:col-span-${x.w} block text-sm font-semibold"${sh}>${esc(x.l)}${star}${x.hint?`<span class="block text-xs font-normal text-forest-500 mt-0.5">${esc(x.hint)}</span>`:''}<span class="block mt-1 font-normal">${boxes}</span></div>`;
+            }
             if (x.t === 'textarea') c = `<textarea name="${x.n}" rows="3" ${req}${ph} class="${IN}"></textarea>`;
             else if (x.t === 'select') c = `<select name="${x.n}" ${req} class="${IN}">${x.noph?'':'<option value="" selected disabled>Select</option>'}${x.o.map(v=>{v=Array.isArray(v)?v:[v,v];return `<option value="${esc(v[0])}">${esc(v[1])}</option>`}).join('')}</select>`;
             else if (x.t === 'radio') c = `<div class="flex gap-6 pt-1">${x.o.map(v=>`<label class="inline-flex items-center gap-2 font-normal"><input type="radio" name="${x.n}" value="${v[0]}" ${req} ${v[0]===x.def?'checked':''} class="accent-forest-700 w-4 h-4"> ${v[1]}</label>`).join('')}</div>`;

@@ -149,31 +149,53 @@
                     </div>
                 </div>
 
-                <!-- Category -->
+                <!-- Category (multiple platforms) -->
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="priority" class="font-weight-semibold">
+                        <label class="font-weight-semibold d-block">
                             Category
                             <span class="text-danger">*</span>
                         </label>
+                        <small class="form-text text-muted mt-0 mb-2">Select one or more platforms.</small>
 
-                        <select id="priority"
-                                name="category"
-                                class="form-control"
-                                required>
-
-                            <option value="" selected disabled>
-                                Select
-                            </option>
-
-                            <option value="Facebook Page">Facebook Page</option>
-                            <option value="Website">Website</option>
-                            <option value="Twitter">Twitter</option>
-                            <option value="Youtube">Youtube</option>
-                            <option value="Instagram">Instagram</option>
-                            <option value="Campus Connect (GLOBE/TM/SMART)">Campus Connect (GLOBE/TM/SMART)</option>
-
-                        </select>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="cat_facebook" name="category[]" value="Facebook Page" required>
+                                    <label class="custom-control-label" for="cat_facebook">Facebook Page</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="cat_website" name="category[]" value="Website">
+                                    <label class="custom-control-label" for="cat_website">Website</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="cat_twitter" name="category[]" value="Twitter">
+                                    <label class="custom-control-label" for="cat_twitter">Twitter</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="cat_youtube" name="category[]" value="Youtube">
+                                    <label class="custom-control-label" for="cat_youtube">Youtube</label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="cat_instagram" name="category[]" value="Instagram">
+                                    <label class="custom-control-label" for="cat_instagram">Instagram</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" class="custom-control-input" id="cat_campus_connect" name="category[]" value="Campus Connect (GLOBE/TM/SMART)">
+                                    <label class="custom-control-label" for="cat_campus_connect">Campus Connect (GLOBE/TM/SMART)</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -301,11 +323,11 @@
                                 <!-- Category -->
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label for="priority" class="font-weight-semibold">
+                                        <label for="category_layout_select" class="font-weight-semibold">
                                             Category
                                             <span class="text-danger">*</span>
                                         </label>
-                                        <select id="priority"
+                                        <select id="category_layout_select"
                                                 name="category_layout"
                                                 class="form-control" >
                                             <option value="" selected disabled>Select</option>
@@ -350,15 +372,18 @@
    function toggleLayoutSection() {
     const layoutYes = document.getElementById('layoutYes');
     const layoutSection = document.getElementById('layoutDetailsSection');
-    const categorySelect = document.getElementById('priority'); 
+    // The layout card's own category select (not the platform checkboxes).
+    const layoutCategorySelect = document.getElementById('category_layout_select');
     
     // Correct element ID targeting your Cloud Storage URL field
     const contentAttachmentUrlInput = document.getElementById('content_attachment_url');
     
     if (layoutYes.checked) {
-        // Show layout section and make category required
+        // Show layout section and make its category required
         layoutSection.style.display = 'block';
-        categorySelect.required = true; 
+        if (layoutCategorySelect) {
+            layoutCategorySelect.required = true;
+        }
 
         // Disable and clear the cloud link URL input when layout is YES
         if (contentAttachmentUrlInput) {
@@ -367,10 +392,12 @@
             contentAttachmentUrlInput.removeAttribute('required'); // Removes requirement if it was mandatory before
         }
     } else {
-        // Hide layout section and clear category requirement
+        // Hide layout section and clear its category requirement
         layoutSection.style.display = 'none';
-        categorySelect.required = false; 
-        categorySelect.value = ''; 
+        if (layoutCategorySelect) {
+            layoutCategorySelect.required = false;
+            layoutCategorySelect.value = '';
+        }
 
         // Re-enable cloud link URL input when layout is NO
         if (contentAttachmentUrlInput) {
