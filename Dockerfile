@@ -10,13 +10,15 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public \
     DEBIAN_FRONTEND=noninteractive
 
 # Libraries for pdo_mysql, mbstring, gd (PhpSpreadsheet), intl and zip.
+# dom, simplexml, xml, xmlreader, xmlwriter and curl are already built into
+# the official PHP image; rebuilding xmlreader there breaks because it needs
+# ext/dom headers from the full source tree.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ca-certificates git unzip libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
-        libicu-dev libonig-dev libxml2-dev libcurl4-openssl-dev \
+        libicu-dev libonig-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j2 \
         pdo_mysql bcmath gd intl mbstring zip opcache \
-        dom simplexml xml xmlwriter xmlreader curl \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
